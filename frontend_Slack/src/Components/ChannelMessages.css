@@ -1,0 +1,456 @@
+/* ============================================
+   ChannelMessages: historial de mensajes del canal
+   ============================================ */
+
+.channel-messages {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 24px 20px;
+}
+
+/* --- Barra de miembros del canal dentro del hero --- */
+.channel-welcome-members-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.channel-welcome-members-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.14);
+  color: var(--color-text-on-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+
+.channel-welcome-members-trigger:hover {
+  border-color: rgba(255, 255, 255, 0.48);
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
+.channel-welcome-members-trigger:active {
+  transform: scale(0.98);
+}
+
+.channel-welcome-members-avatars {
+  display: inline-flex;
+  align-items: center;
+}
+
+.channel-welcome-member-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #591c63;
+  border-radius: 6px;
+  color: var(--color-text-on-primary);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.channel-welcome-member-avatar + .channel-welcome-member-avatar {
+  margin-left: -6px;
+}
+
+.channel-welcome-member-avatar--more {
+  background-color: rgba(255, 255, 255, 0.24);
+  font-size: 10px;
+}
+
+.channel-welcome-members-label {
+  white-space: nowrap;
+}
+
+.channel-welcome-add-member-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.94);
+  color: var(--color-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, transform 0.1s ease;
+}
+
+.channel-welcome-add-member-btn:hover {
+  background-color: var(--color-white);
+}
+
+.channel-welcome-add-member-btn:active {
+  transform: scale(0.98);
+}
+
+.channel-messages-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 28px;
+  padding: 28px 16px;
+  text-align: center;
+}
+
+.channel-messages-state h3 {
+  margin: 6px 0 0;
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.channel-messages-state p {
+  max-width: 420px;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* --- Lista de mensajes --- */
+.channel-messages-list {
+  display: flex;
+  flex-direction: column;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.channel-message-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Separador de fecha estilo Slack --- */
+.channel-messages-day-divider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 18px 0 12px;
+}
+
+.channel-messages-day-divider::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto 0;
+  height: 1px;
+  background-color: #ece8ed;
+}
+
+.channel-messages-day-divider span {
+  position: relative;
+  padding: 3px 14px;
+  border: 1px solid #e4dfe6;
+  border-radius: 999px;
+  background-color: var(--color-white);
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* --- Fila de mensaje --- */
+.channel-message-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  transition: background-color 0.12s ease;
+}
+
+.channel-message-row:hover,
+.channel-message-row:focus-within {
+  background-color: #f8f6f9;
+}
+
+.channel-message-row--editing,
+.channel-message-row--editing:hover,
+.channel-message-row--editing:focus-within {
+  background-color: #fdf9ee;
+}
+
+.channel-message-row--compact {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+/* --- Menú flotante de acciones al pasar el cursor (estilo Slack) --- */
+.message-hover-menu {
+  position: absolute;
+  top: -15px;
+  right: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #ddd8de;
+  border-radius: 8px;
+  background-color: var(--color-white);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(2px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.channel-message-row:hover .message-hover-menu,
+.channel-message-row:focus-within .message-hover-menu {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.message-hover-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 5px;
+  background-color: transparent;
+  color: #555156;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.message-hover-action:hover {
+  background-color: #f3eff5;
+  color: var(--color-text);
+}
+
+.message-hover-action--danger:hover {
+  background-color: #fdf2f5;
+  color: #d91c4b;
+}
+
+.channel-message-edited {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* --- Editor inline estilo Slack --- */
+.message-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.message-edit-textarea {
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 10px;
+  border: 1px solid #b5a9b8;
+  border-radius: 6px;
+  background-color: var(--color-white);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  resize: vertical;
+  outline: none;
+}
+
+.message-edit-textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(97, 31, 105, 0.14);
+}
+
+.message-edit-error {
+  margin: 0;
+  color: #a61b3d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.message-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.message-edit-btn {
+  padding: 6px 12px;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.message-edit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.message-edit-btn--cancel {
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+  color: var(--color-text);
+}
+
+.message-edit-btn--cancel:hover:not(:disabled) {
+  background-color: #f6f6f6;
+}
+
+.message-edit-btn--save {
+  border: 1px solid #007a5a;
+  background-color: #007a5a;
+  color: var(--color-white);
+}
+
+.message-edit-btn--save:hover:not(:disabled) {
+  background-color: #00664b;
+}
+
+.message-edit-hint {
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.channel-message-avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-top: 2px;
+  border-radius: 8px;
+  color: var(--color-text-on-primary);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.channel-message-compact-time {
+  flex-shrink: 0;
+  width: 36px;
+  padding-top: 3px;
+  color: #8b858c;
+  font-size: 11px;
+  text-align: right;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.channel-message-row--compact:hover .channel-message-compact-time {
+  opacity: 1;
+}
+
+.channel-message-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.channel-message-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.channel-message-author {
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.channel-message-self-tag {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.channel-message-role {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+}
+
+.channel-message-role--owner {
+  background-color: #f4ecf7;
+  color: var(--color-primary);
+}
+
+.channel-message-role--admin {
+  background-color: #e8f3fb;
+  color: #1264a3;
+}
+
+.channel-message-time {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.channel-message-text {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 15px;
+  line-height: 1.48;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 900px) {
+  .channel-messages {
+    padding: 18px 14px 16px;
+  }
+}
+
+@media (max-width: 680px) {
+  .channel-messages {
+    padding: 14px 10px 12px;
+  }
+
+  .channel-message-row {
+    gap: 10px;
+    padding: 6px 6px;
+  }
+
+  .channel-message-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+  }
+
+  .channel-message-compact-time {
+    width: 32px;
+  }
+
+  .message-hover-action-label {
+    display: none;
+  }
+
+  .message-edit-hint {
+    display: none;
+  }
+}

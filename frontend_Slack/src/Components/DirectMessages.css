@@ -1,0 +1,68 @@
+/* ============================================
+   DirectMessages: cabecera de bienvenida de DM
+   ============================================ */
+
+.dm-welcome-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 24px 26px;
+  border: 1px solid #ece7ee;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fbf8fc 0%, #f4edf7 100%);
+}
+
+.dm-welcome-avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  color: var(--color-text-on-primary);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.dm-welcome-text h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.dm-welcome-self {
+  color: var(--color-text-muted);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.dm-welcome-email {
+  margin: 2px 0 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.dm-welcome-subtitle {
+  margin: 8px 0 0;
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+@media (max-width: 680px) {
+  .dm-welcome-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px;
+  }
+
+  .dm-welcome-avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 20px;
+  }
+}

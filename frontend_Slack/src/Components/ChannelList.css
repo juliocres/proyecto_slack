@@ -6,8 +6,6 @@
 .channel-list {
   display: flex;
   flex-direction: column;
-  flex: 1;
-  min-height: 0;
   padding-top: 8px;
 }
 
@@ -16,17 +14,37 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px 6px 16px;
+  padding: 4px 12px 6px 12px;
   color: rgba(255, 255, 255, 0.72);
 }
 
-.channel-list-title {
+.channel-list-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background-color: transparent;
+  color: inherit;
+  font-family: inherit;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.1px;
+  cursor: pointer;
+}
+
+.channel-list-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--color-text-on-primary);
+}
+
+.channel-list-chevron {
+  transition: transform 0.15s ease;
+}
+
+.channel-list-chevron--collapsed {
+  transform: rotate(-90deg);
 }
 
 .channel-list-count {
@@ -68,12 +86,9 @@
 
 /* --- Lista de canales --- */
 .channel-list-items {
-  flex: 1;
-  min-height: 0;
   list-style: none;
   margin: 0;
   padding: 0 8px;
-  overflow-y: auto;
 }
 
 .channel-list-item {

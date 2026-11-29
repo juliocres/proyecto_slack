@@ -1,0 +1,174 @@
+/* ============================================
+   InviteMemberModal: modal estilo Slack para
+   invitar miembros al espacio de trabajo
+   ============================================ */
+
+.invite-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(29, 28, 29, 0.56);
+}
+
+.invite-modal {
+  width: 100%;
+  max-width: 480px;
+  padding: 24px;
+  border-radius: 12px;
+  background-color: var(--color-white);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  color: var(--color-text);
+}
+
+.invite-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.invite-modal-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.invite-modal-close {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.invite-modal-close:hover:not(:disabled) {
+  background-color: #f3eff5;
+  color: var(--color-text);
+}
+
+.invite-modal-subtitle {
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.invite-modal-form {
+  display: flex;
+  flex-direction: column;
+  margin-top: 18px;
+}
+
+.invite-modal-label {
+  margin-bottom: 6px;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.invite-modal-label + .invite-modal-input,
+.invite-modal-label + .invite-modal-select {
+  margin-bottom: 14px;
+}
+
+.invite-modal-input,
+.invite-modal-select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cfc9d1;
+  border-radius: 6px;
+  background-color: var(--color-white);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.invite-modal-input:focus,
+.invite-modal-select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(97, 31, 105, 0.14);
+}
+
+.invite-modal-input:disabled,
+.invite-modal-select:disabled {
+  background-color: #f7f6f8;
+  cursor: not-allowed;
+}
+
+.invite-modal-error {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid #f2b8c6;
+  border-radius: 6px;
+  background-color: #fdf2f5;
+  color: #a61b3d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.invite-modal-success {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid #b5e4cf;
+  border-radius: 6px;
+  background-color: #eefaf4;
+  color: #0f6b47;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.invite-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.invite-modal-button {
+  padding: 9px 16px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.invite-modal-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.invite-modal-button--cancel {
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+  color: var(--color-text);
+}
+
+.invite-modal-button--cancel:hover:not(:disabled) {
+  background-color: #f6f6f6;
+}
+
+.invite-modal-button--submit {
+  border: 1px solid #007a5a;
+  background-color: #007a5a;
+  color: var(--color-white);
+}
+
+.invite-modal-button--submit:hover:not(:disabled) {
+  background-color: #00664b;
+}

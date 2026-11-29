@@ -1,10 +1,15 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router"
 import { useWorkspace } from "../../context/WorkspaceContext"
 import { useChannel } from "../../context/ChannelContext"
+import { useMessages } from "../../context/MessageContext"
+import { useDirectMessages } from "../../context/DirectMessageContext"
 import { getAvatarColor, getInitial, getInitials } from "../../utils/avatar"
 import WorkspaceSidebar from "../../Components/WorkspaceSidebar"
 import ChannelMenu from "../../Components/ChannelMenu"
+import ChannelMessages from "../../Components/ChannelMessages"
+import ChannelMembersModal from "../../Components/ChannelMembersModal"
+import DirectMessages from "../../Components/DirectMessages"
 import UserProfileMenu from "../../Components/UserProfileMenu"
 import UserProfilePanel from "../../Components/UserProfilePanel"
 import "./WorkspaceScreen.css"
@@ -115,10 +120,26 @@ function SendIcon() {
 /* --- Barra fina izquierda --- */
 
 function WorkspaceRail({ is_available, onOpenProfile }) {
-    const { workspace, workspace_loading } = useWorkspace()
+    const { workspace, workspace_loading, members, current_user } = useWorkspace()
+    const { selected_dm_member, selectDmUser } = useDirectMessages()
 
     const workspace_name = workspace?.nombre
         || (workspace_loading ? "..." : "Workspace")
+
+    function handleOpenDirectMessages() {
+        if (members.length === 0) {
+            return
+        }
+
+        const other_member = members.find(
+            member => !current_user?.id || String(member.user_id) !== String(current_user.id)
+        )
+        const target_member = other_member || members[0]
+
+        if (target_member?.user_id) {
+            selectDmUser(target_member.user_id)
+        }
+    }
 
     return (
         <nav className="workspace-rail" aria-label="Navegación principal">
@@ -132,11 +153,31 @@ function WorkspaceRail({ is_available, onOpenProfile }) {
                 {getInitials(workspace_name)}
             </Link>
 
-            <Link to="/" className="workspace-rail-icon workspace-rail-icon--active" title="Inicio" aria-label="Inicio">
+            <Link
+                to="/"
+                className={
+                    selected_dm_member
+                        ? "workspace-rail-icon"
+                        : "workspace-rail-icon workspace-rail-icon--active"
+                }
+                title="Inicio"
+                aria-label="Inicio"
+            >
                 <HomeIcon />
             </Link>
 
-            <button type="button" className="workspace-rail-icon" title="Mensajes directos (próximamente)" aria-label="Mensajes directos" disabled>
+            <button
+                type="button"
+                className={
+                    selected_dm_member
+                        ? "workspace-rail-icon workspace-rail-icon--active"
+                        : "workspace-rail-icon"
+                }
+                title="Mensajes directos"
+                aria-label="Mensajes directos"
+                onClick={handleOpenDirectMessages}
+                disabled={members.length === 0}
+            >
                 <DirectMessageIcon />
             </button>
 
@@ -167,11 +208,74 @@ function WorkspaceRail({ is_available, onOpenProfile }) {
     )
 }
 
-/* --- Encabezado del canal seleccionado --- */
+/* --- Encabezado del canal o mensaje directo seleccionado --- */
 
 function ChannelHeader() {
-    const { members, current_role } = useWorkspace()
+    const { members, current_role, current_user } = useWorkspace()
     const { selected_channel } = useChannel()
+    const { selected_dm_member } = useDirectMessages()
+
+    const [members_modal_open, setMembersModalOpen] = useState(false)
+
+    useEffect(
+        () => {
+            setMembersModalOpen(false)
+        },
+        [selected_channel?._id, selected_dm_member?.user_id]
+    )
+
+    if (selected_dm_member) {
+        const is_self = Boolean(
+            current_user?.id
+            && selected_dm_member.user_id
+            && String(current_user.id) === String(selected_dm_member.user_id)
+        )
+
+        return (
+            <header className="workspace-channel-header">
+
+                <span
+                    className="workspace-dm-header-avatar"
+                    style={{ backgroundColor: getAvatarColor(selected_dm_member.nombre) }}
+                    aria-hidden="true"
+                >
+                    {getInitial(selected_dm_member.nombre)}
+                </span>
+
+                <h1 className="workspace-channel-title">
+                    {selected_dm_member.nombre}
+                    {is_self && <span className="workspace-dm-header-self"> (tú)</span>}
+                </h1>
+
+                {
+                    (selected_dm_member.member_rol === "owner" || selected_dm_member.member_rol === "admin")
+                    &&
+                    <span className={`workspace-dm-header-role workspace-dm-header-role--${selected_dm_member.member_rol}`}>
+                        {selected_dm_member.member_rol}
+                    </span>
+                }
+
+                {
+                    selected_dm_member.email
+                    &&
+                    <span className="workspace-channel-description">
+                        {selected_dm_member.email}
+                    </span>
+                }
+
+                <div className="workspace-channel-header-actions">
+                    <button type="button" className="workspace-channel-icon-button" title="Huddle (próximamente)" aria-label="Huddle" disabled>
+                        <HeadphonesIcon />
+                    </button>
+
+                    <button type="button" className="workspace-channel-icon-button" title="Buscar en la conversación (próximamente)" aria-label="Buscar en la conversación" disabled>
+                        <SearchIcon />
+                    </button>
+                </div>
+
+            </header>
+        )
+    }
 
     const channel_name = selected_channel?.nombre || "canal"
 
@@ -206,26 +310,34 @@ function ChannelHeader() {
 
             <div className="workspace-channel-header-actions">
 
-                <div className="workspace-channel-members" aria-label={`${members.length} miembros`}>
-                    {
-                        members.slice(0, 3).map(
-                            member => (
-                                <span
-                                    key={member.member_id}
-                                    className="workspace-channel-member-avatar"
-                                    style={{ backgroundColor: getAvatarColor(member.nombre) }}
-                                    title={`${member.nombre} · ${member.member_rol}`}
-                                >
-                                    {getInitial(member.nombre)}
-                                </span>
+                <button
+                    type="button"
+                    className="workspace-channel-members-button"
+                    onClick={() => setMembersModalOpen(true)}
+                    disabled={!selected_channel}
+                    title={`Ver los ${members.length} miembros de #${channel_name}`}
+                    aria-label={`Ver los ${members.length} miembros de #${channel_name}`}
+                >
+                    <span className="workspace-channel-members" aria-hidden="true">
+                        {
+                            members.slice(0, 3).map(
+                                member => (
+                                    <span
+                                        key={member.member_id}
+                                        className="workspace-channel-member-avatar"
+                                        style={{ backgroundColor: getAvatarColor(member.nombre) }}
+                                    >
+                                        {getInitial(member.nombre)}
+                                    </span>
+                                )
                             )
-                        )
-                    }
-                </div>
+                        }
+                    </span>
 
-                <span className="workspace-channel-member-count">
-                    {members.length}
-                </span>
+                    <span className="workspace-channel-member-count">
+                        {members.length}
+                    </span>
+                </button>
 
                 <button type="button" className="workspace-channel-icon-button" title="Huddle (próximamente)" aria-label="Huddle" disabled>
                     <HeadphonesIcon />
@@ -238,6 +350,15 @@ function ChannelHeader() {
                 <ChannelMenu can_manage={can_manage_channel} />
 
             </div>
+
+            {
+                members_modal_open && selected_channel
+                &&
+                <ChannelMembersModal
+                    channel={selected_channel}
+                    onClose={() => setMembersModalOpen(false)}
+                />
+            }
 
         </header>
     )
@@ -257,9 +378,10 @@ function ChannelTabs() {
     )
 }
 
-/* --- Contenido central del canal --- */
+/* --- Contenido central del canal o mensaje directo --- */
 
 function ChannelContent() {
+    const { selected_dm_member } = useDirectMessages()
     const {
         channels,
         selected_channel,
@@ -267,6 +389,10 @@ function ChannelContent() {
         channels_error,
         reloadChannels
     } = useChannel()
+
+    if (selected_dm_member) {
+        return <DirectMessages />
+    }
 
     if (channels_loading) {
         return (
@@ -310,52 +436,107 @@ function ChannelContent() {
         )
     }
 
-    const channel_description = selected_channel.descripcion?.trim()
-
-    return (
-        <div className="workspace-channel-welcome">
-
-            <div className="workspace-channel-welcome-hero">
-                <span className="workspace-channel-welcome-icon" aria-hidden="true">#</span>
-                <div className="workspace-channel-welcome-text">
-                    <h2>
-                        Todos están aquí en #{selected_channel.nombre}
-                    </h2>
-                    <p>
-                        {
-                            channel_description
-                                ? channel_description
-                                : `Este es el comienzo del canal #${selected_channel.nombre}.`
-                        }
-                    </p>
-                </div>
-            </div>
-
-            <div className="workspace-channel-start-card">
-                <span className="workspace-channel-start-icon" aria-hidden="true">💬</span>
-                <div>
-                    <h3>Aún no hay mensajes</h3>
-                    <p>
-                        Cuando tu equipo empiece a conversar, los mensajes van a aparecer acá.
-                    </p>
-                </div>
-            </div>
-
-        </div>
-    )
+    return <ChannelMessages />
 }
 
-/* --- Caja de mensaje (visual: el envío todavía no está implementado) --- */
+/* --- Caja de mensaje --- */
+
+const MAX_MESSAGE_LENGTH = 2000
 
 function MessageComposer() {
     const { selected_channel } = useChannel()
+    const {
+        sendMessage,
+        sending_message,
+        send_message_error,
+        clearSendMessageError
+    } = useMessages()
+    const {
+        selected_dm_member,
+        sendDirectMessage,
+        sending_dm,
+        send_dm_error,
+        clearSendDmError
+    } = useDirectMessages()
 
-    if (!selected_channel) {
+    const is_dm_mode = Boolean(selected_dm_member)
+    const active_conversation_key = is_dm_mode
+        ? `dm:${selected_dm_member.user_id}`
+        : selected_channel?._id
+            ? `channel:${selected_channel._id}`
+            : null
+
+    const [draft, setDraft] = useState("")
+    const textarea_ref = useRef(null)
+
+    //Al cambiar de canal o conversacion directa limpiamos el borrador para no enviar por error a otro destino
+    useEffect(
+        () => {
+            setDraft("")
+        },
+        [active_conversation_key]
+    )
+
+    if (!active_conversation_key) {
         return null
     }
 
+    const sending = is_dm_mode ? sending_dm : sending_message
+    const send_error = is_dm_mode ? send_dm_error : send_message_error
+    const clearError = is_dm_mode ? clearSendDmError : clearSendMessageError
+
+    const placeholder = is_dm_mode
+        ? `Enviar un mensaje directo a ${selected_dm_member.nombre}`
+        : `Enviar un mensaje a #${selected_channel.nombre}`
+
+    const trimmed_draft = draft.trim()
+    const can_send = trimmed_draft.length > 0 && !sending
+
+    async function submitMessage() {
+        if (!can_send) {
+            return
+        }
+
+        const created = is_dm_mode
+            ? await sendDirectMessage(trimmed_draft)
+            : await sendMessage(trimmed_draft)
+
+        if (created) {
+            setDraft("")
+            textarea_ref.current?.focus()
+        }
+    }
+
+    function handleSubmit(event) {
+        event.preventDefault()
+        submitMessage()
+    }
+
+    function handleKeyDown(event) {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault()
+            submitMessage()
+        }
+    }
+
+    function handleChange(event) {
+        setDraft(event.target.value)
+
+        if (send_error) {
+            clearError()
+        }
+    }
+
     return (
-        <div className="workspace-composer">
+        <form className="workspace-composer" onSubmit={handleSubmit}>
+            {
+                send_error
+                &&
+                <p className="workspace-composer-error" role="alert">
+                    {send_error}
+                </p>
+            }
+
             <div className="workspace-composer-box">
 
                 <div className="workspace-composer-toolbar" aria-hidden="true">
@@ -368,30 +549,43 @@ function MessageComposer() {
                 </div>
 
                 <textarea
+                    ref={textarea_ref}
                     className="workspace-composer-input"
-                    placeholder={`Enviar un mensaje a #${selected_channel.nombre}`}
+                    placeholder={placeholder}
                     rows={2}
-                    readOnly
-                    aria-label={`Enviar un mensaje a #${selected_channel.nombre}`}
+                    maxLength={MAX_MESSAGE_LENGTH}
+                    value={draft}
+                    onChange={handleChange}
+                    onKeyDown={handleKeyDown}
+                    disabled={sending}
+                    aria-label={placeholder}
                 />
 
                 <div className="workspace-composer-actions">
-                    <span className="workspace-composer-soon">
-                        El envío de mensajes estará disponible próximamente
+                    <span className="workspace-composer-hint">
+                        {
+                            draft.length >= 1800
+                                ? `${draft.length} / ${MAX_MESSAGE_LENGTH} caracteres`
+                                : "Enter para enviar · Shift + Enter para salto de línea"
+                        }
                     </span>
                     <button
-                        type="button"
-                        className="workspace-composer-send"
-                        title="Enviar mensaje (próximamente)"
+                        type="submit"
+                        className={
+                            can_send
+                                ? "workspace-composer-send workspace-composer-send--active"
+                                : "workspace-composer-send"
+                        }
+                        title={sending ? "Enviando mensaje..." : "Enviar mensaje"}
                         aria-label="Enviar mensaje"
-                        disabled
+                        disabled={!can_send}
                     >
                         <SendIcon />
                     </button>
                 </div>
 
             </div>
-        </div>
+        </form>
     )
 }
 

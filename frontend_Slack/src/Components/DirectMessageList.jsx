@@ -1,0 +1,173 @@
+import { useState } from "react"
+import { useWorkspace } from "../context/WorkspaceContext"
+import { useDirectMessages } from "../context/DirectMessageContext"
+import { getAvatarColor, getInitial } from "../utils/avatar"
+import "./DirectMessageList.css"
+
+function ChevronIcon({ collapsed }) {
+    return (
+        <svg
+            width="10"
+            height="10"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={collapsed ? "dm-list-chevron dm-list-chevron--collapsed" : "dm-list-chevron"}
+            aria-hidden="true"
+        >
+            <polyline points="6 9 12 15 18 9" />
+        </svg>
+    )
+}
+
+/*
+Lista de miembros del workspace para abrir conversaciones de mensajes directos.
+Se renderiza debajo de ChannelList dentro de WorkspaceSidebar.
+*/
+export default function DirectMessageList() {
+
+    const {
+        members,
+        current_user,
+        members_loading,
+        members_error,
+        reloadWorkspace
+    } = useWorkspace()
+
+    const {
+        selected_dm_user_id,
+        selectDmUser
+    } = useDirectMessages()
+
+    const [collapsed, setCollapsed] = useState(false)
+
+    function toggleCollapsed() {
+        setCollapsed(current => !current)
+    }
+
+    return (
+        <section className="dm-list" aria-label="Mensajes directos con miembros del espacio de trabajo">
+
+            <header className="dm-list-header">
+                <button
+                    type="button"
+                    className="dm-list-toggle"
+                    onClick={toggleCollapsed}
+                    aria-expanded={!collapsed}
+                >
+                    <ChevronIcon collapsed={collapsed} />
+                    <span>Mensajes directos</span>
+                </button>
+
+                <span className="dm-list-count">
+                    {members.length}
+                </span>
+            </header>
+
+            {
+                !collapsed
+                &&
+                <>
+                    {
+                        members_loading
+                        &&
+                        <div className="dm-list-loading" aria-live="polite">
+                            <span className="dm-list-loading-text">Cargando miembros...</span>
+                            <span className="dm-list-skeleton" />
+                            <span className="dm-list-skeleton dm-list-skeleton--short" />
+                        </div>
+                    }
+
+                    {
+                        !members_loading && members_error
+                        &&
+                        <div className="dm-list-state">
+                            <p className="dm-list-state-text">
+                                No se pudieron cargar los miembros.
+                            </p>
+                            <p className="dm-list-state-detail">
+                                {members_error}
+                            </p>
+                            <button
+                                type="button"
+                                className="dm-list-retry"
+                                onClick={reloadWorkspace}
+                            >
+                                Reintentar
+                            </button>
+                        </div>
+                    }
+
+                    {
+                        !members_loading && !members_error && members.length === 0
+                        &&
+                        <div className="dm-list-state">
+                            <p className="dm-list-state-text">
+                                No hay miembros disponibles en este espacio de trabajo.
+                            </p>
+                        </div>
+                    }
+
+                    {
+                        !members_loading && !members_error && members.length > 0
+                        &&
+                        <ul className="dm-list-items">
+                            {
+                                members.map(member => {
+                                    const is_selected = Boolean(
+                                        selected_dm_user_id
+                                        && String(member.user_id) === String(selected_dm_user_id)
+                                    )
+                                    const is_self = Boolean(
+                                        current_user?.id
+                                        && member.user_id
+                                        && String(member.user_id) === String(current_user.id)
+                                    )
+
+                                    return (
+                                        <li key={member.member_id || member.user_id}>
+                                            <button
+                                                type="button"
+                                                className={
+                                                    `dm-list-item${is_selected ? " dm-list-item--active" : ""}`
+                                                }
+                                                onClick={() => selectDmUser(member.user_id)}
+                                                aria-current={is_selected ? "page" : undefined}
+                                                aria-label={`Mensaje directo con ${member.nombre}`}
+                                                title={`${member.nombre} (${member.email}) · ${member.member_rol}`}
+                                            >
+                                                <span
+                                                    className="dm-list-avatar"
+                                                    style={{ backgroundColor: getAvatarColor(member.nombre) }}
+                                                    aria-hidden="true"
+                                                >
+                                                    {getInitial(member.nombre)}
+                                                </span>
+
+                                                <span className="dm-list-name">
+                                                    {member.nombre}
+                                                </span>
+
+                                                {
+                                                    is_self
+                                                    &&
+                                                    <span className="dm-list-self">
+                                                        tú
+                                                    </span>
+                                                }
+                                            </button>
+                                        </li>
+                                    )
+                                })
+                            }
+                        </ul>
+                    }
+                </>
+            }
+
+        </section>
+    )
+}

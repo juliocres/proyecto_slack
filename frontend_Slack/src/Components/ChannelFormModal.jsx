@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { useChannel } from "../context/ChannelContext"
+import { useDirectMessages } from "../context/DirectMessageContext"
 import "./ChannelFormModal.css"
 
 const NAME_MAX_LENGTH = 80
@@ -77,6 +78,8 @@ export default function ChannelFormModal({ channel = null, onClose }) {
         [onClose, submitting]
     )
 
+    const { clearSelectedDm } = useDirectMessages()
+
     async function handleSubmit(event) {
         event.preventDefault()
 
@@ -85,6 +88,9 @@ export default function ChannelFormModal({ channel = null, onClose }) {
             : await createChannel(name, description)
 
         if (result) {
+            if (!is_edit) {
+                clearSelectedDm()
+            }
             onClose()
         }
     }

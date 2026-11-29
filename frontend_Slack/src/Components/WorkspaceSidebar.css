@@ -26,13 +26,19 @@
   align-items: center;
   gap: 5px;
   min-width: 0;
-  padding: 2px 4px;
+  padding: 4px 6px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 6px;
   background-color: transparent;
   color: var(--color-text-on-primary);
   font-family: inherit;
-  cursor: default;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.workspace-sidebar-name-button:hover,
+.workspace-sidebar-name-button--open {
+  background-color: rgba(255, 255, 255, 0.12);
 }
 
 .workspace-sidebar-name {
@@ -130,6 +136,24 @@
 .workspace-sidebar-divider {
   margin: 8px 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* --- Contenedor scrolleable para Canales + Mensajes directos --- */
+.workspace-sidebar-sections {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.workspace-sidebar-sections::-webkit-scrollbar {
+  width: 6px;
+}
+
+.workspace-sidebar-sections::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
 }
 
 /* --- Pie --- */

@@ -1,9 +1,10 @@
 import { useState } from "react"
 import { useChannel } from "../context/ChannelContext"
+import { useDirectMessages } from "../context/DirectMessageContext"
 import ChannelFormModal from "./ChannelFormModal"
 import "./ChannelList.css"
 
-function ChevronDownIcon() {
+function ChevronDownIcon({ collapsed }) {
     return (
         <svg
             width="10"
@@ -14,6 +15,7 @@ function ChevronDownIcon() {
             strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"
+            className={collapsed ? "channel-list-chevron channel-list-chevron--collapsed" : "channel-list-chevron"}
             aria-hidden="true"
         >
             <polyline points="6 9 12 15 18 9" />
@@ -58,7 +60,22 @@ export default function ChannelList() {
         reloadChannels
     } = useChannel()
 
+    const {
+        selected_dm_user_id,
+        clearSelectedDm
+    } = useDirectMessages()
+
     const [create_modal_open, setCreateModalOpen] = useState(false)
+    const [collapsed, setCollapsed] = useState(false)
+
+    function toggleCollapsed() {
+        setCollapsed(current => !current)
+    }
+
+    function handleSelectChannel(channel_id) {
+        clearSelectedDm()
+        selectChannel(channel_id)
+    }
 
     function openCreateModal() {
         setCreateModalOpen(true)
@@ -73,10 +90,15 @@ export default function ChannelList() {
             <section className="channel-list" aria-label="Canales del espacio de trabajo">
 
             <header className="channel-list-header">
-                <span className="channel-list-title">
-                    <ChevronDownIcon />
-                    Canales
-                </span>
+                <button
+                    type="button"
+                    className="channel-list-toggle"
+                    onClick={toggleCollapsed}
+                    aria-expanded={!collapsed}
+                >
+                    <ChevronDownIcon collapsed={collapsed} />
+                    <span>Canales</span>
+                </button>
 
                 <span className="channel-list-count">
                     {channels.length}
@@ -94,100 +116,106 @@ export default function ChannelList() {
             </header>
 
             {
-                channels_loading
+                !collapsed
                 &&
-                <div className="channel-list-loading" aria-live="polite">
-                    <span className="channel-list-loading-text">Cargando canales...</span>
-                    <span className="channel-list-skeleton" />
-                    <span className="channel-list-skeleton channel-list-skeleton--short" />
-                    <span className="channel-list-skeleton" />
-                </div>
-            }
-
-            {
-                !channels_loading
-                &&
-                channels_error
-                &&
-                <div className="channel-list-state">
-                    <p className="channel-list-state-text">
-                        No se pudieron cargar los canales.
-                    </p>
-                    <p className="channel-list-state-detail">
-                        {channels_error}
-                    </p>
-                    <button
-                        type="button"
-                        className="channel-list-retry"
-                        onClick={reloadChannels}
-                    >
-                        Reintentar
-                    </button>
-                </div>
-            }
-
-            {
-                !channels_loading
-                &&
-                !channels_error
-                &&
-                channels.length === 0
-                &&
-                <div className="channel-list-state">
-                    <span className="channel-list-state-icon" aria-hidden="true">
-                        #
-                    </span>
-                    <p className="channel-list-state-text">
-                        Todavía no hay canales en este espacio de trabajo.
-                    </p>
-                    <button
-                        type="button"
-                        className="channel-list-retry"
-                        onClick={openCreateModal}
-                    >
-                        Crear un canal
-                    </button>
-                </div>
-            }
-
-            {
-                !channels_loading
-                &&
-                !channels_error
-                &&
-                channels.length > 0
-                &&
-                <ul className="channel-list-items">
+                <>
                     {
-                        channels.map(
-                            channel => {
-                                const is_selected = channel._id === selected_channel_id
+                        channels_loading
+                        &&
+                        <div className="channel-list-loading" aria-live="polite">
+                            <span className="channel-list-loading-text">Cargando canales...</span>
+                            <span className="channel-list-skeleton" />
+                            <span className="channel-list-skeleton channel-list-skeleton--short" />
+                            <span className="channel-list-skeleton" />
+                        </div>
+                    }
 
-                                return (
-                                    <li key={channel._id}>
-                                        <button
-                                            type="button"
-                                            className={
-                                                `channel-list-item${is_selected ? ' channel-list-item--active' : ''}`
-                                            }
-                                            onClick={() => selectChannel(channel._id)}
-                                            aria-current={is_selected ? 'page' : undefined}
-                                            aria-label={`Canal ${channel.nombre}`}
-                                            title={channel.descripcion || channel.nombre}
-                                        >
-                                            <span className="channel-list-hash" aria-hidden="true">
-                                                #
-                                            </span>
-                                            <span className="channel-list-name">
-                                                {channel.nombre}
-                                            </span>
-                                        </button>
-                                    </li>
+                    {
+                        !channels_loading
+                        &&
+                        channels_error
+                        &&
+                        <div className="channel-list-state">
+                            <p className="channel-list-state-text">
+                                No se pudieron cargar los canales.
+                            </p>
+                            <p className="channel-list-state-detail">
+                                {channels_error}
+                            </p>
+                            <button
+                                type="button"
+                                className="channel-list-retry"
+                                onClick={reloadChannels}
+                            >
+                                Reintentar
+                            </button>
+                        </div>
+                    }
+
+                    {
+                        !channels_loading
+                        &&
+                        !channels_error
+                        &&
+                        channels.length === 0
+                        &&
+                        <div className="channel-list-state">
+                            <span className="channel-list-state-icon" aria-hidden="true">
+                                #
+                            </span>
+                            <p className="channel-list-state-text">
+                                Todavía no hay canales en este espacio de trabajo.
+                            </p>
+                            <button
+                                type="button"
+                                className="channel-list-retry"
+                                onClick={openCreateModal}
+                            >
+                                Crear un canal
+                            </button>
+                        </div>
+                    }
+
+                    {
+                        !channels_loading
+                        &&
+                        !channels_error
+                        &&
+                        channels.length > 0
+                        &&
+                        <ul className="channel-list-items">
+                            {
+                                channels.map(
+                                    channel => {
+                                        const is_selected = !selected_dm_user_id && channel._id === selected_channel_id
+
+                                        return (
+                                            <li key={channel._id}>
+                                                <button
+                                                    type="button"
+                                                    className={
+                                                        `channel-list-item${is_selected ? ' channel-list-item--active' : ''}`
+                                                    }
+                                                    onClick={() => handleSelectChannel(channel._id)}
+                                                    aria-current={is_selected ? 'page' : undefined}
+                                                    aria-label={`Canal ${channel.nombre}`}
+                                                    title={channel.descripcion || channel.nombre}
+                                                >
+                                                    <span className="channel-list-hash" aria-hidden="true">
+                                                        #
+                                                    </span>
+                                                    <span className="channel-list-name">
+                                                        {channel.nombre}
+                                                    </span>
+                                                </button>
+                                            </li>
+                                        )
+                                    }
                                 )
                             }
-                        )
+                        </ul>
                     }
-                </ul>
+                </>
             }
 
         </section>

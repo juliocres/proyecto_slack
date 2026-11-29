@@ -125,6 +125,46 @@
   font-weight: 600;
 }
 
+.workspace-dm-header-avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  color: var(--color-text-on-primary);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.workspace-dm-header-self {
+  margin-left: 4px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.workspace-dm-header-role {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+}
+
+.workspace-dm-header-role--owner {
+  background-color: #f4ecf7;
+  color: var(--color-primary);
+}
+
+.workspace-dm-header-role--admin {
+  background-color: #e8f3fb;
+  color: #1264a3;
+}
+
 .workspace-channel-description {
   flex: 1 1 auto;
   min-width: 0;
@@ -145,20 +185,45 @@
   margin-left: auto;
 }
 
+.workspace-channel-members-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 2px 9px 2px 4px;
+  margin-right: 4px;
+  border: 1px solid #e1dce3;
+  border-radius: 6px;
+  background-color: var(--color-white);
+  color: var(--color-text);
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.workspace-channel-members-button:hover:not(:disabled) {
+  border-color: #cfc8d2;
+  background-color: #f6f4f7;
+}
+
+.workspace-channel-members-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .workspace-channel-members {
   display: flex;
   align-items: center;
-  margin-right: 2px;
 }
 
 .workspace-channel-member-avatar {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border: 2px solid var(--color-white);
-  border-radius: 6px;
+  border-radius: 5px;
   color: var(--color-text-on-primary);
   font-size: 10px;
   font-weight: 800;
@@ -169,9 +234,9 @@
 }
 
 .workspace-channel-member-count {
-  margin-right: 4px;
   color: var(--color-text-muted);
   font-size: 13px;
+  font-weight: 700;
 }
 
 .workspace-channel-icon-button {
@@ -413,13 +478,24 @@
 }
 
 /* ============================================
-   Composer (visual, envío todavía no implementado)
+   Composer (envío de mensajes al canal)
    ============================================ */
 
 .workspace-composer {
   flex-shrink: 0;
   padding: 0 20px 16px;
   background-color: var(--color-white);
+}
+
+.workspace-composer-error {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border: 1px solid #f2b8c6;
+  border-radius: 6px;
+  background-color: #fdf2f5;
+  color: #a61b3d;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .workspace-composer-box {
@@ -477,6 +553,11 @@
   color: #8b858c;
 }
 
+.workspace-composer-input:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 .workspace-composer-actions {
   display: flex;
   align-items: center;
@@ -485,7 +566,7 @@
   padding: 0 10px 8px 12px;
 }
 
-.workspace-composer-soon {
+.workspace-composer-hint {
   color: #9a949b;
   font-size: 11px;
 }
@@ -494,14 +575,29 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 0;
   border-radius: 5px;
   background-color: #ece7ee;
   color: #9a949b;
   cursor: not-allowed;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+.workspace-composer-send--active {
+  background-color: #007a5a;
+  color: var(--color-white);
+  cursor: pointer;
+}
+
+.workspace-composer-send--active:hover {
+  background-color: #00664b;
+}
+
+.workspace-composer-send--active:active {
+  transform: scale(0.96);
 }
 
 /* ============================================
@@ -609,6 +705,10 @@
 
   .workspace-channel-title {
     font-size: 16px;
+  }
+
+  .workspace-channel-members-button {
+    padding: 2px 9px;
   }
 
   .workspace-channel-members {

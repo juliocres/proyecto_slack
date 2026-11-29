@@ -1,24 +1,7 @@
-import { useWorkspace } from "../context/WorkspaceContext"
 import ChannelList from "./ChannelList"
+import DirectMessageList from "./DirectMessageList"
+import WorkspaceMenu from "./WorkspaceMenu"
 import "./WorkspaceSidebar.css"
-
-function ChevronDownIcon() {
-    return (
-        <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-        >
-            <polyline points="6 9 12 15 18 9" />
-        </svg>
-    )
-}
 
 function SettingsIcon() {
     return (
@@ -83,25 +66,11 @@ const SIDEBAR_ITEMS = [
 
 export default function WorkspaceSidebar() {
 
-    const { workspace, workspace_loading } = useWorkspace()
-
-    const workspace_name = workspace?.nombre
-        || (workspace_loading ? "Cargando..." : "Espacio de trabajo")
-
     return (
         <aside className="workspace-sidebar" aria-label="Barra lateral del espacio de trabajo">
 
             <header className="workspace-sidebar-header">
-                <button
-                    type="button"
-                    className="workspace-sidebar-name-button"
-                    title={workspace_name}
-                >
-                    <span className="workspace-sidebar-name">
-                        {workspace_name}
-                    </span>
-                    <ChevronDownIcon />
-                </button>
+                <WorkspaceMenu />
 
                 <div className="workspace-sidebar-header-actions">
                     <button type="button" className="workspace-sidebar-icon-button" title="Configuración (próximamente)" aria-label="Configuración" disabled>
@@ -135,11 +104,15 @@ export default function WorkspaceSidebar() {
 
             <div className="workspace-sidebar-divider" />
 
-            <ChannelList />
+            <div className="workspace-sidebar-sections">
+                <ChannelList />
+                <div className="workspace-sidebar-divider" />
+                <DirectMessageList />
+            </div>
 
             <footer className="workspace-sidebar-footer">
                 <p>
-                    Canales del espacio de trabajo
+                    Canales y mensajes directos del espacio de trabajo
                 </p>
             </footer>
 

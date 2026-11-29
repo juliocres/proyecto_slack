@@ -12,6 +12,8 @@ import ResetPasswordScreen from './screens/ResetPasswordScreen/ResetPasswordScre
 import AuthMiddleware from './Middlewares/AuthMiddleware'
 import { WorkspaceProvider } from './context/WorkspaceContext'
 import { ChannelProvider } from './context/ChannelContext'
+import { MessageProvider } from './context/MessageContext'
+import { DirectMessageProvider } from './context/DirectMessageContext'
 
 const App = () => {
   return (
@@ -28,9 +30,13 @@ const App = () => {
           path='/workspace/:workspace_id'
           element={
             <WorkspaceProvider>
-              <ChannelProvider>
-                <WorkspaceScreen/>
-              </ChannelProvider>
+              <DirectMessageProvider>
+                <ChannelProvider>
+                  <MessageProvider>
+                    <WorkspaceScreen/>
+                  </MessageProvider>
+                </ChannelProvider>
+              </DirectMessageProvider>
             </WorkspaceProvider>
           }
         />
