@@ -134,11 +134,13 @@ function ChannelMessages() {
         [members]
     )
 
+    const last_message_id = messages[messages.length - 1]?._id ?? null
+
     useEffect(
         () => {
             messages_end_ref.current?.scrollIntoView({ behavior: "smooth", block: "end" })
         },
-        [selected_channel?._id, messages.length]
+        [selected_channel?._id, last_message_id]
     )
 
     if (!selected_channel) {

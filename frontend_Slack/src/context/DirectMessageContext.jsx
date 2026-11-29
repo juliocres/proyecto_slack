@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react"
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react"
 import {
     getDirectMessages as getDirectMessagesRequest,
     sendDirectMessage as sendDirectMessageRequest,
@@ -6,6 +6,7 @@ import {
     deleteDirectMessage as deleteDirectMessageRequest
 } from "../services/directMessageService"
 import { useWorkspace } from "./WorkspaceContext"
+import { MESSAGE_POLL_INTERVAL_MS, haveMessagesChanged } from "../utils/messages"
 
 /*
 Este contexto vive dentro del WorkspaceProvider (ruta /workspace/:workspace_id).
@@ -35,6 +36,9 @@ export function DirectMessageProvider({ children }) {
     const [send_error, setSendError] = useState(null)
 
     const [reload_counter, setReloadCounter] = useState(0)
+
+    //Evita que un poll viejo en vuelo pise un mensaje recien enviado, editado o eliminado
+    const mutation_version_ref = useRef(0)
 
     //Al cambiar de workspace limpiamos el DM seleccionado
     useEffect(
@@ -136,6 +140,117 @@ export function DirectMessageProvider({ children }) {
         [workspace_id, selected_dm_user_id, reload_counter]
     )
 
+    /*
+    Polling silencioso de mensajes directos cada pocos segundos mientras
+    haya una conversacion directa abierta y la pestana este visible.
+    */
+    useEffect(
+        () => {
+            if (!workspace_id || !selected_dm_user_id) {
+                return
+            }
+
+            let cancelled = false
+            let polling_in_flight = false
+            let timeout_id = null
+
+            function scheduleNextPoll() {
+                if (cancelled) {
+                    return
+                }
+
+                if (timeout_id) {
+                    clearTimeout(timeout_id)
+                }
+
+                timeout_id = setTimeout(pollDirectMessages, MESSAGE_POLL_INTERVAL_MS)
+            }
+
+            async function pollDirectMessages() {
+                if (cancelled || polling_in_flight) {
+                    return
+                }
+
+                if (typeof document !== "undefined" && document.hidden) {
+                    scheduleNextPoll()
+                    return
+                }
+
+                polling_in_flight = true
+                const version_before_poll = mutation_version_ref.current
+
+                try {
+                    const response = await getDirectMessagesRequest(
+                        workspace_id,
+                        selected_dm_user_id
+                    )
+
+                    if (
+                        cancelled
+                        || mutation_version_ref.current !== version_before_poll
+                    ) {
+                        return
+                    }
+
+                    const next_messages = Array.isArray(response?.data?.messages)
+                        ? response.data.messages
+                        : []
+
+                    setError(null)
+                    setDmMessagesState(
+                        current_messages => (
+                            haveMessagesChanged(current_messages, next_messages)
+                                ? next_messages
+                                : current_messages
+                        )
+                    )
+                }
+                catch {
+                    //Ante un corte momentaneo de red mantenemos los mensajes visibles y reintentamos en el proximo ciclo
+                }
+                finally {
+                    polling_in_flight = false
+
+                    if (!cancelled) {
+                        scheduleNextPoll()
+                    }
+                }
+            }
+
+            function handleVisibilityOrFocus() {
+                if (
+                    cancelled
+                    || (typeof document !== "undefined" && document.hidden)
+                ) {
+                    return
+                }
+
+                if (timeout_id) {
+                    clearTimeout(timeout_id)
+                    timeout_id = null
+                }
+
+                pollDirectMessages()
+            }
+
+            document.addEventListener("visibilitychange", handleVisibilityOrFocus)
+            window.addEventListener("focus", handleVisibilityOrFocus)
+            scheduleNextPoll()
+
+            return () => {
+                cancelled = true
+
+                if (timeout_id) {
+                    clearTimeout(timeout_id)
+                }
+
+                document.removeEventListener("visibilitychange", handleVisibilityOrFocus)
+                window.removeEventListener("focus", handleVisibilityOrFocus)
+            }
+        },
+        [workspace_id, selected_dm_user_id, reload_counter]
+    )
+
     function selectDmUser(user_id) {
         setSelectedDmUserId(user_id)
     }
@@ -165,6 +280,7 @@ export function DirectMessageProvider({ children }) {
         const target_user_id = selected_dm_user_id
         const request_key = `${workspace_id}:${target_user_id}`
 
+        mutation_version_ref.current += 1
         setSending(true)
         setSendError(null)
 
@@ -178,6 +294,7 @@ export function DirectMessageProvider({ children }) {
             const message_created = response?.data?.message_created ?? null
 
             if (message_created) {
+                mutation_version_ref.current += 1
                 setLoadedDmKey(request_key)
                 setDmMessagesState(
                     current_messages => (
@@ -209,6 +326,8 @@ export function DirectMessageProvider({ children }) {
             return null
         }
 
+        mutation_version_ref.current += 1
+
         const response = await updateDirectMessageRequest(
             workspace_id,
             selected_dm_user_id,
@@ -219,6 +338,7 @@ export function DirectMessageProvider({ children }) {
         const message_updated = response?.data?.message_updated ?? null
 
         if (message_updated) {
+            mutation_version_ref.current += 1
             setDmMessagesState(
                 current_messages => current_messages.map(
                     message => (
@@ -241,12 +361,15 @@ export function DirectMessageProvider({ children }) {
             return false
         }
 
+        mutation_version_ref.current += 1
+
         await deleteDirectMessageRequest(
             workspace_id,
             selected_dm_user_id,
             message_id
         )
 
+        mutation_version_ref.current += 1
         setDmMessagesState(
             current_messages => current_messages.filter(
                 message => message._id !== message_id

@@ -100,11 +100,13 @@ function DirectMessages() {
         [members]
     )
 
+    const last_message_id = direct_messages[direct_messages.length - 1]?._id ?? null
+
     useEffect(
         () => {
             messages_end_ref.current?.scrollIntoView({ behavior: "smooth", block: "end" })
         },
-        [selected_dm_member?.user_id, direct_messages.length]
+        [selected_dm_member?.user_id, last_message_id]
     )
 
     if (!selected_dm_member) {
