@@ -29,6 +29,14 @@ const channelMessageSchema = new mongoose.Schema(
         fecha_creacion: {
             type: Date,
             default: Date.now
+        },
+        editado: {
+            type: Boolean,
+            default: false
+        },
+        fecha_edicion: {
+            type: Date,
+            default: null
         }
     }
 )

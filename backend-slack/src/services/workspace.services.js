@@ -11,6 +11,7 @@ request, llaman al service correspondiente y arman la response HTTP.
 
 import workspace_repository from "../repositories/workspace.repository.js"
 import member_repository from "../repositories/member.repository.js"
+import directMessage_repository from "../repositories/directMessage.repository.js"
 import ServerError from "../utils/error.util.js"
 
 /*
@@ -74,6 +75,7 @@ DELETE WORKSPACE (lógica del endpoint DELETE /api/workspaces/:workspace_id)
 2. elimina todas las membresias asociadas a ese workspace
 */
 export async function deleteWorkspaceWithMemberships(workspace_id) {
+    await directMessage_repository.deleteAllByWorkspaceId(workspace_id)
     await workspace_repository.deleteById(workspace_id)
     await member_repository.deleteAllMembershipsByWorkspaceId(workspace_id)
 }

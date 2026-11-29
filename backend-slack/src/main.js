@@ -9,6 +9,7 @@ import user_router from "./routes/user.router.js";
 import workspace_router from "./routes/workspace.router.js";
 import member_router from "./routes/member.router.js";
 import channel_router from "./routes/channels.router.js";
+import direct_message_router from "./routes/directMessages.router.js";
 import cors from 'cors'
 import ENVIRONMENT from "./config/environment.config.js";
 import swaggerUi from 'swagger-ui-express'
@@ -88,6 +89,8 @@ app.use('/api/workspaces', workspace_router)
 app.use('/api/workspaces/:workspace_id/members', member_router)
 
 app.use('/api/workspaces/:workspace_id/channels', channel_router)
+
+app.use('/api/workspaces/:workspace_id/direct-messages', direct_message_router)
 
 app.use(
     errorHandlerMiddleware

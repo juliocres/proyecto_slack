@@ -111,6 +111,10 @@ coincidan con el filtro.
             name: 'Channels',
             description: 'Canales de un workspace y su historial de mensajes.',
         },
+        {
+            name: 'DirectMessages',
+            description: 'Mensajes directos entre miembros de un workspace.',
+        },
     ],
 
     components: {
@@ -140,6 +144,14 @@ coincidan con el filtro.
                 description: 'ObjectId del canal.',
                 schema: { type: 'string' },
                 example: '6ab0c1d2e3f4a5b6c7d8e9f0',
+            },
+            MessageId: {
+                name: 'message_id',
+                in: 'path',
+                required: true,
+                description: 'ObjectId del mensaje.',
+                schema: { type: 'string' },
+                example: '6ab0c1d2e3f4a5b6c7d8e9f2',
             },
             MemberId: {
                 name: 'member_id',
@@ -523,6 +535,128 @@ coincidan con el filtro.
                 },
             },
 
+            MessageCreatedResponse: {
+                type: 'object',
+                required: ['ok', 'status', 'message', 'data'],
+                properties: {
+                    ok: { type: 'boolean', example: true },
+                    status: { type: 'integer', example: 201 },
+                    message: { type: 'string', example: 'Mensaje enviado correctamente' },
+                    data: {
+                        type: 'object',
+                        required: ['message_created'],
+                        properties: {
+                            message_created: { $ref: '#/components/schemas/ChannelMessage' },
+                        },
+                    },
+                },
+            },
+
+            MessageUpdatedResponse: {
+                type: 'object',
+                required: ['ok', 'status', 'message', 'data'],
+                properties: {
+                    ok: { type: 'boolean', example: true },
+                    status: { type: 'integer', example: 200 },
+                    message: { type: 'string', example: 'Mensaje actualizado correctamente' },
+                    data: {
+                        type: 'object',
+                        required: ['message_updated'],
+                        properties: {
+                            message_updated: { $ref: '#/components/schemas/ChannelMessage' },
+                        },
+                    },
+                },
+            },
+
+            MessageDeletedResponse: {
+                type: 'object',
+                required: ['ok', 'status', 'message', 'data'],
+                properties: {
+                    ok: { type: 'boolean', example: true },
+                    status: { type: 'integer', example: 200 },
+                    message: { type: 'string', example: 'Mensaje eliminado correctamente' },
+                    data: {
+                        type: 'object',
+                        required: ['message_deleted'],
+                        properties: {
+                            message_deleted: { $ref: '#/components/schemas/ChannelMessage' },
+                        },
+                    },
+                },
+            },
+
+            DirectMessagesListResponse: {
+                type: 'object',
+                required: ['ok', 'status', 'message', 'data'],
+                properties: {
+                    ok: { type: 'boolean', example: true },
+                    status: { type: 'integer', example: 200 },
+                    message: { type: 'string', example: 'Mensajes directos obtenidos correctamente' },
+                    data: {
+                        type: 'object',
+                        required: ['messages'],
+                        properties: {
+                            messages: {
+                                type: 'array',
+                                items: { $ref: '#/components/schemas/DirectMessage' },
+                            },
+                        },
+                    },
+                },
+            },
+
+            DirectMessageCreatedResponse: {
+                type: 'object',
+                required: ['ok', 'status', 'message', 'data'],
+                properties: {
+                    ok: { type: 'boolean', example: true },
+                    status: { type: 'integer', example: 201 },
+                    message: { type: 'string', example: 'Mensaje directo enviado correctamente' },
+                    data: {
+                        type: 'object',
+                        required: ['message_created'],
+                        properties: {
+                            message_created: { $ref: '#/components/schemas/DirectMessage' },
+                        },
+                    },
+                },
+            },
+
+            DirectMessageUpdatedResponse: {
+                type: 'object',
+                required: ['ok', 'status', 'message', 'data'],
+                properties: {
+                    ok: { type: 'boolean', example: true },
+                    status: { type: 'integer', example: 200 },
+                    message: { type: 'string', example: 'Mensaje directo actualizado correctamente' },
+                    data: {
+                        type: 'object',
+                        required: ['message_updated'],
+                        properties: {
+                            message_updated: { $ref: '#/components/schemas/DirectMessage' },
+                        },
+                    },
+                },
+            },
+
+            DirectMessageDeletedResponse: {
+                type: 'object',
+                required: ['ok', 'status', 'message', 'data'],
+                properties: {
+                    ok: { type: 'boolean', example: true },
+                    status: { type: 'integer', example: 200 },
+                    message: { type: 'string', example: 'Mensaje directo eliminado correctamente' },
+                    data: {
+                        type: 'object',
+                        required: ['message_deleted'],
+                        properties: {
+                            message_deleted: { $ref: '#/components/schemas/DirectMessage' },
+                        },
+                    },
+                },
+            },
+
             // ---------- Documentos de dominio ----------
             User: {
                 type: 'object',
@@ -693,6 +827,53 @@ coincidan con el filtro.
                         type: 'string',
                         format: 'date-time',
                         example: '2026-09-17T14:56:26.249Z',
+                    },
+                    editado: { type: 'boolean', example: false },
+                    fecha_edicion: {
+                        type: 'string',
+                        format: 'date-time',
+                        nullable: true,
+                        example: null,
+                    },
+                    __v: { type: 'integer', example: 0 },
+                },
+            },
+
+            DirectMessage: {
+                type: 'object',
+                description:
+                    'Mensaje directo dentro de un workspace con remitente y destinatario populados (solo nombre y email).',
+                properties: {
+                    _id: { type: 'string', example: '6ab0c1d2e3f4a5b6c7d8e9f5' },
+                    contenido: { type: 'string', example: 'Hola, como venis con el backend?' },
+                    fk_id_espacio_trabajo: { type: 'string', example: '6aabff9a190ff6061955c889' },
+                    fk_id_remitente: {
+                        type: 'object',
+                        properties: {
+                            _id: { type: 'string', example: '6aabff9a190ff6061955c889' },
+                            nombre: { type: 'string', example: 'maria' },
+                            email: { type: 'string', format: 'email', example: 'maria@mail.com' },
+                        },
+                    },
+                    fk_id_destinatario: {
+                        type: 'object',
+                        properties: {
+                            _id: { type: 'string', example: '6aabff9a190ff6061955c890' },
+                            nombre: { type: 'string', example: 'pedro' },
+                            email: { type: 'string', format: 'email', example: 'pedro@mail.com' },
+                        },
+                    },
+                    fecha_creacion: {
+                        type: 'string',
+                        format: 'date-time',
+                        example: '2026-09-17T14:56:26.249Z',
+                    },
+                    editado: { type: 'boolean', example: false },
+                    fecha_edicion: {
+                        type: 'string',
+                        format: 'date-time',
+                        nullable: true,
+                        example: null,
                     },
                     __v: { type: 'integer', example: 0 },
                 },
