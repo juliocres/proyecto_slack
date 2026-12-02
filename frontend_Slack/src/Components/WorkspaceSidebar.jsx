@@ -64,7 +64,7 @@ const SIDEBAR_ITEMS = [
     { label: "Directorio", icon: <DirectoryIcon /> },
 ]
 
-export default function WorkspaceSidebar() {
+export default function WorkspaceSidebar({ onSelectConversation }) {
 
     return (
         <aside className="workspace-sidebar" aria-label="Barra lateral del espacio de trabajo">
@@ -105,9 +105,9 @@ export default function WorkspaceSidebar() {
             <div className="workspace-sidebar-divider" />
 
             <div className="workspace-sidebar-sections">
-                <ChannelList />
+                <ChannelList onSelectConversation={onSelectConversation} />
                 <div className="workspace-sidebar-divider" />
-                <DirectMessageList />
+                <DirectMessageList onSelectConversation={onSelectConversation} />
             </div>
 
             <footer className="workspace-sidebar-footer">

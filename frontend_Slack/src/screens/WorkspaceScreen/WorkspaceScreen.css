@@ -7,6 +7,7 @@
   display: flex;
   width: 100%;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background-color: var(--color-white);
 }
@@ -101,6 +102,32 @@
   min-height: 52px;
   padding: 0 16px;
   border-bottom: 1px solid #ececec;
+}
+
+/* Botón flecha para volver a canales y miembros (solo en pantallas < 700px) */
+.workspace-channel-back-button {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-left: -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background-color: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background-color 0.12s ease, transform 0.1s ease;
+}
+
+.workspace-channel-back-button:hover {
+  background-color: #f3eff5;
+}
+
+.workspace-channel-back-button:active {
+  transform: scale(0.94);
 }
 
 .workspace-channel-title {
@@ -694,8 +721,24 @@
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 699px) {
   .workspace-rail {
+    display: none;
+  }
+
+  .workspace-screen--mobile-sidebar .workspace-main {
+    display: none;
+  }
+
+  .workspace-screen--mobile-chat .workspace-sidebar {
+    display: none;
+  }
+
+  .workspace-channel-back-button {
+    display: flex;
+  }
+
+  .workspace-channel-star-button {
     display: none;
   }
 
@@ -704,6 +747,8 @@
   }
 
   .workspace-channel-title {
+    flex: 1 1 auto;
+    max-width: none;
     font-size: 16px;
   }
 

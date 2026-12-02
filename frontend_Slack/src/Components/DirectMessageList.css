@@ -197,3 +197,10 @@
 .dm-list-retry:hover {
   background-color: rgba(255, 255, 255, 0.1);
 }
+
+@media (max-width: 699px) {
+  .dm-list-item {
+    padding: 9px 10px;
+    font-size: 15px;
+  }
+}

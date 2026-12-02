@@ -27,7 +27,7 @@ function ChevronIcon({ collapsed }) {
 Lista de miembros del workspace para abrir conversaciones de mensajes directos.
 Se renderiza debajo de ChannelList dentro de WorkspaceSidebar.
 */
-export default function DirectMessageList() {
+export default function DirectMessageList({ onSelectConversation }) {
 
     const {
         members,
@@ -134,7 +134,10 @@ export default function DirectMessageList() {
                                                 className={
                                                     `dm-list-item${is_selected ? " dm-list-item--active" : ""}`
                                                 }
-                                                onClick={() => selectDmUser(member.user_id)}
+                                                onClick={() => {
+                                                    selectDmUser(member.user_id)
+                                                    onSelectConversation?.()
+                                                }}
                                                 aria-current={is_selected ? "page" : undefined}
                                                 aria-label={`Mensaje directo con ${member.nombre}`}
                                                 title={`${member.nombre} (${member.email}) · ${member.member_rol}`}

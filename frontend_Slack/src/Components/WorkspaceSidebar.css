@@ -180,15 +180,16 @@
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 699px) {
   .workspace-sidebar {
-    width: 220px;
-    min-width: 220px;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
   }
 
   .workspace-sidebar-name {
-    max-width: 105px;
-    font-size: 16px;
+    max-width: calc(100vw - 150px);
+    font-size: 18px;
   }
 
   .workspace-sidebar-nav {

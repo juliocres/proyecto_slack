@@ -30,7 +30,7 @@ Modal para crear o editar un canal (estilo Slack).
 Si recibe `channel`, entra en modo edicion y precarga nombre y descripcion.
 El POST/PUT lo hace el ChannelContext, que ademas actualiza la lista local.
 */
-export default function ChannelFormModal({ channel = null, onClose }) {
+export default function ChannelFormModal({ channel = null, onClose, onChannelCreated }) {
 
     const is_edit = Boolean(channel)
 
@@ -90,6 +90,7 @@ export default function ChannelFormModal({ channel = null, onClose }) {
         if (result) {
             if (!is_edit) {
                 clearSelectedDm()
+                onChannelCreated?.(result)
             }
             onClose()
         }

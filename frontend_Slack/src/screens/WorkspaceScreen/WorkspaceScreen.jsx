@@ -82,6 +82,15 @@ function PlusIcon() {
 
 /* --- Iconos del canal --- */
 
+function BackArrowIcon() {
+    return (
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12" />
+            <polyline points="12 19 5 12 12 5" />
+        </svg>
+    )
+}
+
 function StarIcon() {
     return (
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -210,7 +219,7 @@ function WorkspaceRail({ is_available, onOpenProfile }) {
 
 /* --- Encabezado del canal o mensaje directo seleccionado --- */
 
-function ChannelHeader() {
+function ChannelHeader({ onBackToSidebar }) {
     const { members, current_role, current_user } = useWorkspace()
     const { selected_channel } = useChannel()
     const { selected_dm_member } = useDirectMessages()
@@ -233,6 +242,16 @@ function ChannelHeader() {
 
         return (
             <header className="workspace-channel-header">
+
+                <button
+                    type="button"
+                    className="workspace-channel-back-button"
+                    onClick={onBackToSidebar}
+                    title="Volver a canales y miembros"
+                    aria-label="Volver a canales y miembros"
+                >
+                    <BackArrowIcon />
+                </button>
 
                 <span
                     className="workspace-dm-header-avatar"
@@ -287,7 +306,17 @@ function ChannelHeader() {
 
             <button
                 type="button"
-                className="workspace-channel-icon-button"
+                className="workspace-channel-back-button"
+                onClick={onBackToSidebar}
+                title="Volver a canales y miembros"
+                aria-label="Volver a canales y miembros"
+            >
+                <BackArrowIcon />
+            </button>
+
+            <button
+                type="button"
+                className="workspace-channel-icon-button workspace-channel-star-button"
                 title="Destacar canal (próximamente)"
                 aria-label="Destacar canal"
                 disabled
@@ -593,10 +622,19 @@ function MessageComposer() {
 
 function WorkspaceScreen() {
 
-    const { workspace, workspace_loading, workspace_error, reloadWorkspace } = useWorkspace()
+    const { workspace_id, workspace, workspace_loading, workspace_error, reloadWorkspace } = useWorkspace()
 
     const [profile_open, setProfileOpen] = useState(false)
     const [is_available, setIsAvailable] = useState(getInitialAvailability)
+    //En pantallas menores a 700px alterna entre la lista de canales/miembros ("sidebar") y el chat ("chat")
+    const [mobile_view, setMobileView] = useState("sidebar")
+
+    useEffect(
+        () => {
+            setMobileView("sidebar")
+        },
+        [workspace_id]
+    )
 
     function toggleAvailability() {
         setIsAvailable(current => {
@@ -634,15 +672,15 @@ function WorkspaceScreen() {
     }
 
     return (
-        <main className="workspace-screen">
+        <main className={`workspace-screen workspace-screen--mobile-${mobile_view}`}>
             <WorkspaceRail
                 is_available={is_available}
                 onOpenProfile={() => setProfileOpen(true)}
             />
-            <WorkspaceSidebar />
+            <WorkspaceSidebar onSelectConversation={() => setMobileView("chat")} />
 
             <section className="workspace-main" aria-label="Contenido del canal">
-                <ChannelHeader />
+                <ChannelHeader onBackToSidebar={() => setMobileView("sidebar")} />
                 <ChannelTabs />
                 <div className="workspace-channel-body">
                     {

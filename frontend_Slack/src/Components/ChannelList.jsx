@@ -49,7 +49,7 @@ Consume ChannelContext:
     - selected_channel_id / selectChannel: canal activo
     - channels_loading / channels_error / reloadChannels: estados de la API
 */
-export default function ChannelList() {
+export default function ChannelList({ onSelectConversation }) {
 
     const {
         channels,
@@ -75,6 +75,7 @@ export default function ChannelList() {
     function handleSelectChannel(channel_id) {
         clearSelectedDm()
         selectChannel(channel_id)
+        onSelectConversation?.()
     }
 
     function openCreateModal() {
@@ -223,7 +224,10 @@ export default function ChannelList() {
         {
             create_modal_open
             &&
-            <ChannelFormModal onClose={closeCreateModal} />
+            <ChannelFormModal
+                onClose={closeCreateModal}
+                onChannelCreated={() => onSelectConversation?.()}
+            />
         }
         </>
     )
