@@ -3,7 +3,8 @@ import {
     getChannelsByWorkspace,
     createChannel as createChannelRequest,
     updateChannel as updateChannelRequest,
-    deleteChannel as deleteChannelRequest
+    deleteChannel as deleteChannelRequest,
+    leaveChannel as leaveChannelRequest
 } from "../services/channelService"
 import { useWorkspace } from "./WorkspaceContext"
 
@@ -44,6 +45,8 @@ export function ChannelProvider({ children }) {
     const [update_error, setUpdateError] = useState(null)
     const [deleting, setDeleting] = useState(false)
     const [delete_error, setDeleteError] = useState(null)
+    const [leaving, setLeaving] = useState(false)
+    const [leave_error, setLeaveError] = useState(null)
 
     //Cambiar este contador vuelve a disparar el useEffect de carga
     const [reload_counter, setReloadCounter] = useState(0)
@@ -158,6 +161,10 @@ export function ChannelProvider({ children }) {
 
     function clearDeleteError() {
         setDeleteError(null)
+    }
+
+    function clearLeaveError() {
+        setLeaveError(null)
     }
 
     /*
@@ -287,6 +294,38 @@ export function ChannelProvider({ children }) {
         }
     }
 
+    /*
+    Permite al usuario autenticado abandonar un canal sin eliminarlo del workspace.
+    Lo quita de la lista local y selecciona otro canal automaticamente.
+    */
+    async function leaveChannel(channel_id) {
+        if (!workspace_id || !channel_id) {
+            return false
+        }
+
+        setLeaving(true)
+        setLeaveError(null)
+
+        try {
+            await leaveChannelRequest(workspace_id, channel_id)
+
+            setChannelsState(
+                current_channels => current_channels.filter(
+                    channel => channel._id !== channel_id
+                )
+            )
+
+            return true
+        }
+        catch (request_error) {
+            setLeaveError(request_error.message)
+            return false
+        }
+        finally {
+            setLeaving(false)
+        }
+    }
+
     const value = {
         workspace_id,
         channels,
@@ -307,7 +346,11 @@ export function ChannelProvider({ children }) {
         deleteChannel,
         channel_deleting: deleting,
         channel_delete_error: delete_error,
-        clearDeleteError
+        clearDeleteError,
+        leaveChannel,
+        channel_leaving: leaving,
+        channel_leave_error: leave_error,
+        clearLeaveError
     }
 
     return (

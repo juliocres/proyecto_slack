@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { WORKSPACE_COLLECTION_NAME } from "./workspace.model.js";
+import { USER_COLLECTION_NAME } from "./user.model.js";
 
 const channelSchema = new mongoose.Schema(
     {
@@ -15,6 +16,15 @@ const channelSchema = new mongoose.Schema(
             type: mongoose.Schema.Types.ObjectId,
             required: true,
             ref: WORKSPACE_COLLECTION_NAME
+        },
+        usuarios_que_abandonaron: {
+            type: [
+                {
+                    type: mongoose.Schema.Types.ObjectId,
+                    ref: USER_COLLECTION_NAME
+                }
+            ],
+            default: []
         },
         fecha_creacion: {
             type: Date,

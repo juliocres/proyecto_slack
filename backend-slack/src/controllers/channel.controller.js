@@ -3,7 +3,8 @@ import {
     getChannelById as getChannelByIdService,
     createChannel as createChannelService,
     updateChannel as updateChannelService,
-    deleteChannel as deleteChannelService
+    deleteChannel as deleteChannelService,
+    leaveChannel as leaveChannelService
 } from '../services/channel.services.js'
 
 /*
@@ -20,7 +21,7 @@ export async function getChannelsByWorkspace(request, response) {
 
     const { workspace_id } = request.params
 
-    const channels = await getChannelsByWorkspaceService(workspace_id)
+    const channels = await getChannelsByWorkspaceService(workspace_id, request.user?.id)
 
     return response.status(200).send({
         ok: true,
@@ -117,6 +118,30 @@ export async function getChannelById(request, response) {
         status: 200,
         data: {
             channel_selected: channel_found
+        }
+    })
+}
+
+/*
+(Todos los miembros) POST /api/workspaces/:workspace_id/channels/:channel_id/leave
+Permite al usuario autenticado abandonar el canal sin eliminarlo para el resto.
+*/
+export async function leaveChannel(request, response) {
+
+    const { workspace_id, channel_id } = request.params
+
+    const channel_left = await leaveChannelService(
+        workspace_id,
+        channel_id,
+        request.user.id
+    )
+
+    return response.status(200).send({
+        ok: true,
+        message: "Abandonaste el canal correctamente",
+        status: 200,
+        data: {
+            channel_left: channel_left
         }
     })
 }

@@ -42,29 +42,7 @@
   color: rgba(255, 255, 255, 0.75);
 }
 
-/* --- Links centrales --- */
-.slack-navbar-links {
-  display: flex;
-  gap: 26px;
-  flex: 1;
-}
-
-.slack-navbar-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--color-text-on-primary);
-  text-decoration: none;
-  opacity: 0.95;
-}
-
-.slack-navbar-link:hover {
-  opacity: 0.7;
-}
-
-/* --- Acciones (botones a la derecha) --- */
+/* --- Acciones (botón a la derecha) --- */
 .slack-navbar-actions {
   display: flex;
   gap: 12px;
@@ -82,27 +60,17 @@
 }
 
 .slack-navbar-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   background-color: transparent;
   border: 1px solid rgba(255, 255, 255, 0.7);
   color: var(--color-text-on-primary);
+  transition: background-color 0.15s ease;
 }
 
 .slack-navbar-btn-outline:hover {
   background-color: rgba(255, 255, 255, 0.12);
-}
-
-.slack-navbar-btn-white {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background-color: var(--color-white);
-  border: 1px solid var(--color-white);
-  color: var(--color-primary);
-}
-
-.slack-navbar-btn-white:hover {
-  background-color: var(--color-primary-light);
-  border-color: var(--color-primary-light);
 }
 
 /* --- Responsive --- */
@@ -112,7 +80,6 @@
     padding: 12px 20px;
   }
 
-  .slack-navbar-links,
   .slack-navbar-from {
     display: none;
   }

@@ -4,6 +4,7 @@
    ============================================ */
 
 .workspace-screen {
+  --workspace-header-height: 56px;
   display: flex;
   width: 100%;
   height: 100vh;
@@ -97,9 +98,10 @@
 /* --- Encabezado del canal --- */
 .workspace-channel-header {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 7px;
-  min-height: 52px;
+  height: var(--workspace-header-height, 56px);
   padding: 0 16px;
   border-bottom: 1px solid #ececec;
 }
@@ -315,19 +317,6 @@
   color: var(--color-text);
 }
 
-.workspace-channel-tab--muted {
-  color: var(--color-text-muted);
-  font-weight: 600;
-}
-
-.workspace-channel-tab-plus {
-  display: flex;
-  align-items: center;
-  color: var(--color-text-muted);
-  font-size: 20px;
-  font-weight: 400;
-}
-
 /* --- Cuerpo scrolleable --- */
 .workspace-channel-body {
   flex: 1;
@@ -348,9 +337,8 @@
 
 /* --- Bienvenida del canal --- */
 .workspace-channel-welcome {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 28px 24px 40px;
+  width: 100%;
+  padding: 28px 20px 40px;
 }
 
 .workspace-channel-welcome-hero {
@@ -376,6 +364,10 @@
   font-size: 32px;
   font-weight: 600;
   line-height: 1;
+}
+
+.workspace-channel-welcome-text {
+  min-width: 0;
 }
 
 .workspace-channel-welcome-text h2 {
@@ -719,6 +711,29 @@
   .workspace-channel-welcome {
     padding: 22px 18px 32px;
   }
+
+  .workspace-channel-welcome-hero {
+    gap: 14px;
+    padding: 18px 20px;
+    border-radius: 10px;
+  }
+
+  .workspace-channel-welcome-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    font-size: 24px;
+  }
+
+  .workspace-channel-welcome-text h2 {
+    font-size: 18px;
+  }
+
+  .workspace-channel-welcome-text p {
+    margin-top: 4px;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
 }
 
 @media (max-width: 699px) {
@@ -766,17 +781,50 @@
   }
 
   .workspace-channel-welcome-hero {
-    flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
-    padding: 20px;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .workspace-channel-welcome-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 20px;
   }
 
   .workspace-channel-welcome-text h2 {
-    font-size: 19px;
+    font-size: 16px;
+  }
+
+  .workspace-channel-welcome-text p {
+    margin-top: 3px;
+    font-size: 13px;
   }
 
   .workspace-composer {
     padding: 0 10px 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .workspace-channel-welcome-hero {
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .workspace-channel-welcome-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    font-size: 17px;
+  }
+
+  .workspace-channel-welcome-text h2 {
+    font-size: 15px;
+  }
+
+  .workspace-channel-welcome-text p {
+    font-size: 12px;
   }
 }

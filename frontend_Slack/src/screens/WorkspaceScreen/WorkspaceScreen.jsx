@@ -399,10 +399,6 @@ function ChannelTabs() {
             <span className="workspace-channel-tab workspace-channel-tab--active">
                 Mensajes
             </span>
-            <span className="workspace-channel-tab workspace-channel-tab--muted">
-                Agregar canvas
-            </span>
-            <span className="workspace-channel-tab-plus" aria-hidden="true">+</span>
         </div>
     )
 }

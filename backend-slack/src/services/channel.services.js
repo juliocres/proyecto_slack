@@ -62,13 +62,13 @@ Obtener la lista de canales de un espacio de trabajo:
     - valida que el workspace_id venga
     - trae todos los canales que pertenecen a ese workspace
 */
-export async function getChannelsByWorkspace(workspace_id){
+export async function getChannelsByWorkspace(workspace_id, user_id = null){
 
     if(!workspace_id){
         throw new ServerError('El workspace_id es requerido', 400)
     }
 
-    const channels = await channel_repository.getAllChannelsByWorkpaceId(workspace_id)
+    const channels = await channel_repository.getAllChannelsByWorkpaceId(workspace_id, user_id)
 
     return channels
 }
@@ -183,4 +183,28 @@ export async function deleteChannel(workspace_id, channel_id){
     await channel_repository.deleteById(channel_found._id)
 
     return channel_found
+}
+
+/*
+Abandonar un canal (disponible para cualquier miembro del workspace):
+    - valida que el canal exista y pertenezca al workspace
+    - registra al usuario en usuarios_que_abandonaron para ocultarle el canal
+      sin eliminarlo para los demas miembros
+*/
+export async function leaveChannel(workspace_id, channel_id, user_id){
+
+    if(!channel_id){
+        throw new ServerError('El channel_id es requerido', 400)
+    }
+
+    if(!user_id){
+        throw new ServerError('El user_id es requerido', 400)
+    }
+
+    const channel_found = await getChannelById(workspace_id, channel_id)
+
+    return await channel_repository.addUserToLeftChannel(
+        channel_found._id,
+        user_id
+    )
 }

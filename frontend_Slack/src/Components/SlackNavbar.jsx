@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router";
+import { clearAuthToken } from "../utils/authToken";
 import "./SlackNavbar.css";
 
 /* Isotipo oficial de Slack (cuatro colores) */
@@ -24,34 +26,35 @@ function SlackLogoMark() {
     );
 }
 
-/* Flechita para los links con submenú */
-function CaretIcon() {
+/* Icono de cerrar sesión */
+function LogoutIcon() {
     return (
         <svg
-            width="10"
-            height="10"
+            width="15"
+            height="15"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            strokeWidth="3"
+            strokeWidth="2.2"
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
         >
-            <polyline points="6 9 12 15 18 9" />
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
         </svg>
     );
 }
 
-const NAV_LINKS = [
-    { label: "Producto", caret: true },
-    { label: "Soluciones", caret: true },
-    { label: "Empresa", caret: false },
-    { label: "Recursos", caret: true },
-    { label: "Precios", caret: false },
-];
-
 export default function SlackNavbar() {
+    const navigate = useNavigate();
+
+    function handleLogout() {
+        clearAuthToken();
+        navigate("/login", { replace: true });
+    }
+
     return (
         <header className="slack-navbar">
             <div className="slack-navbar-inner">
@@ -63,21 +66,14 @@ export default function SlackNavbar() {
                     </span>
                 </a>
 
-                <nav className="slack-navbar-links" aria-label="Secciones del sitio">
-                    {NAV_LINKS.map((link) => (
-                        <a key={link.label} href="#" className="slack-navbar-link">
-                            {link.label}
-                            {link.caret && <CaretIcon />}
-                        </a>
-                    ))}
-                </nav>
-
                 <div className="slack-navbar-actions">
-                    <button type="button" className="slack-navbar-btn-outline">
-                        HABLAR CON VENTAS
-                    </button>
-                    <button type="button" className="slack-navbar-btn-white">
-                        <span aria-hidden="true">🚀</span> ASCENDER DE PLAN
+                    <button
+                        type="button"
+                        className="slack-navbar-btn-outline"
+                        onClick={handleLogout}
+                    >
+                        <LogoutIcon />
+                        <span>CERRAR SESIÓN</span>
                     </button>
                 </div>
             </div>

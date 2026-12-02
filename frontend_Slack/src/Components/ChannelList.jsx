@@ -1,8 +1,16 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { useChannel } from "../context/ChannelContext"
 import { useDirectMessages } from "../context/DirectMessageContext"
 import ChannelFormModal from "./ChannelFormModal"
 import "./ChannelList.css"
+
+function normalizeSearchText(value) {
+    return (value || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+}
 
 function ChevronDownIcon({ collapsed }) {
     return (
@@ -49,7 +57,7 @@ Consume ChannelContext:
     - selected_channel_id / selectChannel: canal activo
     - channels_loading / channels_error / reloadChannels: estados de la API
 */
-export default function ChannelList({ onSelectConversation }) {
+export default function ChannelList({ search_query = "", onSelectConversation }) {
 
     const {
         channels,
@@ -67,6 +75,24 @@ export default function ChannelList({ onSelectConversation }) {
 
     const [create_modal_open, setCreateModalOpen] = useState(false)
     const [collapsed, setCollapsed] = useState(false)
+
+    const normalized_query = normalizeSearchText(search_query).replace(/^#+/, "")
+    const has_search = normalized_query.length > 0
+
+    const filtered_channels = useMemo(
+        () => {
+            if (!has_search) {
+                return channels
+            }
+
+            return channels.filter(
+                channel => normalizeSearchText(channel.nombre).includes(normalized_query)
+            )
+        },
+        [channels, has_search, normalized_query]
+    )
+
+    const is_collapsed = collapsed && !has_search
 
     function toggleCollapsed() {
         setCollapsed(current => !current)
@@ -95,14 +121,14 @@ export default function ChannelList({ onSelectConversation }) {
                     type="button"
                     className="channel-list-toggle"
                     onClick={toggleCollapsed}
-                    aria-expanded={!collapsed}
+                    aria-expanded={!is_collapsed}
                 >
-                    <ChevronDownIcon collapsed={collapsed} />
+                    <ChevronDownIcon collapsed={is_collapsed} />
                     <span>Canales</span>
                 </button>
 
                 <span className="channel-list-count">
-                    {channels.length}
+                    {filtered_channels.length}
                 </span>
 
                 <button
@@ -117,7 +143,7 @@ export default function ChannelList({ onSelectConversation }) {
             </header>
 
             {
-                !collapsed
+                !is_collapsed
                 &&
                 <>
                     {
@@ -184,9 +210,23 @@ export default function ChannelList({ onSelectConversation }) {
                         &&
                         channels.length > 0
                         &&
+                        filtered_channels.length === 0
+                        &&
+                        <p className="channel-list-empty-search">
+                            No se encontraron canales con &ldquo;{search_query.trim()}&rdquo;.
+                        </p>
+                    }
+
+                    {
+                        !channels_loading
+                        &&
+                        !channels_error
+                        &&
+                        filtered_channels.length > 0
+                        &&
                         <ul className="channel-list-items">
                             {
-                                channels.map(
+                                filtered_channels.map(
                                     channel => {
                                         const is_selected = !selected_dm_user_id && channel._id === selected_channel_id
 

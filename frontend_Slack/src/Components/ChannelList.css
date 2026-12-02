@@ -232,6 +232,14 @@
   background-color: rgba(255, 255, 255, 0.1);
 }
 
+.channel-list-empty-search {
+  margin: 0;
+  padding: 6px 16px 8px;
+  color: rgba(255, 255, 255, 0.56);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
 /* Scrollbar discreta para la lista */
 .channel-list-items::-webkit-scrollbar {
   width: 6px;

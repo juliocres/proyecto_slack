@@ -1,7 +1,7 @@
 import express from 'express'
 import authMiddleware from '../middlewares/auth.middleware.js'
 import workspaceMiddleware from '../middlewares/workspace.middleware.js'
-import { getChannelsByWorkspace, getChannelById, createChannel, updateChannel, deleteChannel } from '../controllers/channel.controller.js'
+import { getChannelsByWorkspace, getChannelById, createChannel, updateChannel, deleteChannel, leaveChannel } from '../controllers/channel.controller.js'
 import {
     getChannelMessages,
     createChannelMessage,
@@ -521,6 +521,44 @@ channel_router.delete(
     authMiddleware,
     workspaceMiddleware(['owner', 'admin']),
     deleteChannel
+)
+
+/*
+(Todos los miembros) POST /api/workspaces/:workspace_id/channels/:channel_id/leave
+Permite al usuario autenticado abandonar un canal sin eliminarlo del workspace.
+*/
+/**
+ * @openapi
+ * /api/workspaces/{workspace_id}/channels/{channel_id}/leave:
+ *   post:
+ *     tags:
+ *       - Channels
+ *     summary: Abandonar un canal
+ *     description: |
+ *       Registra que el usuario autenticado abandono el canal para dejar de
+ *       verlo en su lista sin eliminarlo para el resto de los miembros.
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/WorkspaceId'
+ *       - $ref: '#/components/parameters/ChannelId'
+ *     responses:
+ *       '200':
+ *         description: Canal abandonado correctamente.
+ *       '401':
+ *         $ref: '#/components/responses/Unauthorized'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
+ *       '404':
+ *         $ref: '#/components/responses/NotFound'
+ *       '500':
+ *         $ref: '#/components/responses/InternalServerError'
+ */
+channel_router.post(
+    '/:channel_id/leave',
+    authMiddleware,
+    workspaceMiddleware([]),
+    leaveChannel
 )
 
 /*

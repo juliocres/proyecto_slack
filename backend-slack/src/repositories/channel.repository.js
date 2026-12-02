@@ -31,9 +31,26 @@ class ChannelRepository {
         )
         return result
     }
-    async getAllChannelsByWorkpaceId(workspace_id) {
-        const result = await Channel.find({ fk_id_espacio_trabajo: workspace_id })
+    async getAllChannelsByWorkpaceId(workspace_id, user_id = null) {
+        const filter = { fk_id_espacio_trabajo: workspace_id }
+
+        if (user_id) {
+            filter.usuarios_que_abandonaron = { $ne: user_id }
+        }
+
+        const result = await Channel.find(filter)
         return result
+    }
+    async addUserToLeftChannel(channel_id, user_id) {
+        return await Channel.findByIdAndUpdate(
+            channel_id,
+            {
+                $addToSet: {
+                    usuarios_que_abandonaron: user_id
+                }
+            },
+            { new: true }
+        )
     }
     async getByNameAndWorkspace(name, workspace_id, exclude_channel_id = null) {
         const filter = {

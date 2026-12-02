@@ -1,7 +1,28 @@
+import { useEffect, useMemo, useRef, useState } from "react"
+import { useWorkspace } from "../context/WorkspaceContext"
+import { useChannel } from "../context/ChannelContext"
+import { useDirectMessages } from "../context/DirectMessageContext"
 import ChannelList from "./ChannelList"
 import DirectMessageList from "./DirectMessageList"
 import WorkspaceMenu from "./WorkspaceMenu"
 import "./WorkspaceSidebar.css"
+
+function normalizeSearchText(value) {
+    return (value || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+}
+
+function ClearIcon() {
+    return (
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+        </svg>
+    )
+}
 
 function SettingsIcon() {
     return (
@@ -66,6 +87,89 @@ const SIDEBAR_ITEMS = [
 
 export default function WorkspaceSidebar({ onSelectConversation }) {
 
+    const { workspace_id, members } = useWorkspace()
+    const { channels, selectChannel } = useChannel()
+    const { selectDmUser, clearSelectedDm } = useDirectMessages()
+
+    const [search_query, setSearchQuery] = useState("")
+    const search_input_ref = useRef(null)
+
+    useEffect(
+        () => {
+            setSearchQuery("")
+        },
+        [workspace_id]
+    )
+
+    const normalized_query = normalizeSearchText(search_query)
+    const normalized_channel_query = normalized_query.replace(/^#+/, "")
+
+    const first_match = useMemo(
+        () => {
+            if (!normalized_query) {
+                return null
+            }
+
+            if (normalized_channel_query) {
+                const matched_channel = channels.find(
+                    channel => normalizeSearchText(channel.nombre).includes(normalized_channel_query)
+                )
+
+                if (matched_channel) {
+                    return { type: "channel", id: matched_channel._id }
+                }
+            }
+
+            const matched_member = members.find(
+                member => (
+                    normalizeSearchText(member.nombre).includes(normalized_query)
+                    || normalizeSearchText(member.email).includes(normalized_query)
+                )
+            )
+
+            if (matched_member?.user_id) {
+                return { type: "dm", id: matched_member.user_id }
+            }
+
+            return null
+        },
+        [channels, members, normalized_query, normalized_channel_query]
+    )
+
+    function handleConversationOpened() {
+        if (search_query) {
+            setSearchQuery("")
+        }
+        onSelectConversation?.()
+    }
+
+    function handleSearchKeyDown(event) {
+        if (event.key === "Escape") {
+            setSearchQuery("")
+            search_input_ref.current?.blur()
+            return
+        }
+
+        if (event.key === "Enter" && first_match) {
+            event.preventDefault()
+
+            if (first_match.type === "channel") {
+                clearSelectedDm()
+                selectChannel(first_match.id)
+            }
+            else {
+                selectDmUser(first_match.id)
+            }
+
+            handleConversationOpened()
+        }
+    }
+
+    function handleClearSearch() {
+        setSearchQuery("")
+        search_input_ref.current?.focus()
+    }
+
     return (
         <aside className="workspace-sidebar" aria-label="Barra lateral del espacio de trabajo">
 
@@ -82,9 +186,32 @@ export default function WorkspaceSidebar({ onSelectConversation }) {
                 </div>
             </header>
 
-            <div className="workspace-sidebar-search" aria-hidden="true">
+            <div className="workspace-sidebar-search">
                 <SearchIcon />
-                <span>Buscar una conversación...</span>
+                <input
+                    ref={search_input_ref}
+                    type="text"
+                    className="workspace-sidebar-search-input"
+                    placeholder="Buscar canal o conversación..."
+                    aria-label="Buscar canales y conversaciones"
+                    value={search_query}
+                    onChange={event => setSearchQuery(event.target.value)}
+                    onKeyDown={handleSearchKeyDown}
+                    autoComplete="off"
+                />
+                {
+                    search_query
+                    &&
+                    <button
+                        type="button"
+                        className="workspace-sidebar-search-clear"
+                        onClick={handleClearSearch}
+                        aria-label="Limpiar búsqueda"
+                        title="Limpiar búsqueda"
+                    >
+                        <ClearIcon />
+                    </button>
+                }
             </div>
 
             <nav className="workspace-sidebar-nav" aria-label="Secciones del espacio de trabajo">
@@ -105,9 +232,15 @@ export default function WorkspaceSidebar({ onSelectConversation }) {
             <div className="workspace-sidebar-divider" />
 
             <div className="workspace-sidebar-sections">
-                <ChannelList onSelectConversation={onSelectConversation} />
+                <ChannelList
+                    search_query={search_query}
+                    onSelectConversation={handleConversationOpened}
+                />
                 <div className="workspace-sidebar-divider" />
-                <DirectMessageList onSelectConversation={onSelectConversation} />
+                <DirectMessageList
+                    search_query={search_query}
+                    onSelectConversation={handleConversationOpened}
+                />
             </div>
 
             <footer className="workspace-sidebar-footer">

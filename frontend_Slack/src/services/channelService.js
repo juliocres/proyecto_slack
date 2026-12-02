@@ -118,6 +118,32 @@ export async function deleteChannel(workspace_id, channel_id) {
 }
 
 /*
+Abandonar un canal:
+POST /api/workspaces/:workspace_id/channels/:channel_id/leave
+*/
+export async function leaveChannel(workspace_id, channel_id) {
+    const auth_token = localStorage.getItem('auth_token')
+
+    const response_http = await fetch(
+        API_URL + `/api/workspaces/${workspace_id}/channels/${channel_id}/leave`,
+        {
+            method: 'POST',
+            headers: {
+                'Authorization': `bearer ${auth_token}`
+            }
+        }
+    )
+
+    const response_body = await response_http.json()
+
+    if (!response_body.ok) {
+        throw new Error(response_body.message)
+    }
+
+    return response_body
+}
+
+/*
 Historial de mensajes de un canal:
 GET /api/workspaces/:workspace_id/channels/:channel_id/messages
 */

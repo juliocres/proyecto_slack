@@ -15,9 +15,11 @@
 /* --- Encabezado con el nombre del workspace --- */
 .workspace-sidebar-header {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 8px;
-  padding: 12px 12px 12px 16px;
+  height: var(--workspace-header-height, 56px);
+  padding: 0 12px 0 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
@@ -81,28 +83,64 @@
   cursor: not-allowed;
 }
 
-/* --- Buscador (visual, la búsqueda todavía no está implementada) --- */
+/* --- Buscador de canales y conversaciones --- */
 .workspace-sidebar-search {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 12px 12px 8px;
-  padding: 7px 10px;
+  padding: 5px 8px 5px 10px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 6px;
-  background-color: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.58);
-  font-size: 13px;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.72);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.workspace-sidebar-search:focus-within {
+  border-color: rgba(255, 255, 255, 0.55);
+  background-color: rgba(255, 255, 255, 0.14);
+  color: var(--color-text-on-primary);
 }
 
 .workspace-sidebar-search svg {
   flex-shrink: 0;
 }
 
-.workspace-sidebar-search span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+.workspace-sidebar-search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background-color: transparent;
+  color: var(--color-text-on-primary);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.workspace-sidebar-search-input::placeholder {
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.workspace-sidebar-search-clear {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background-color: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+}
+
+.workspace-sidebar-search-clear:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: var(--color-text-on-primary);
 }
 
 /* --- Navegación secundaria --- */

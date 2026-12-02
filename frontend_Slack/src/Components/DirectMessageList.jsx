@@ -1,8 +1,16 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { useWorkspace } from "../context/WorkspaceContext"
 import { useDirectMessages } from "../context/DirectMessageContext"
 import { getAvatarColor, getInitial } from "../utils/avatar"
 import "./DirectMessageList.css"
+
+function normalizeSearchText(value) {
+    return (value || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+}
 
 function ChevronIcon({ collapsed }) {
     return (
@@ -27,7 +35,7 @@ function ChevronIcon({ collapsed }) {
 Lista de miembros del workspace para abrir conversaciones de mensajes directos.
 Se renderiza debajo de ChannelList dentro de WorkspaceSidebar.
 */
-export default function DirectMessageList({ onSelectConversation }) {
+export default function DirectMessageList({ search_query = "", onSelectConversation }) {
 
     const {
         members,
@@ -44,6 +52,27 @@ export default function DirectMessageList({ onSelectConversation }) {
 
     const [collapsed, setCollapsed] = useState(false)
 
+    const normalized_query = normalizeSearchText(search_query)
+    const has_search = normalized_query.length > 0
+
+    const filtered_members = useMemo(
+        () => {
+            if (!has_search) {
+                return members
+            }
+
+            return members.filter(
+                member => (
+                    normalizeSearchText(member.nombre).includes(normalized_query)
+                    || normalizeSearchText(member.email).includes(normalized_query)
+                )
+            )
+        },
+        [members, has_search, normalized_query]
+    )
+
+    const is_collapsed = collapsed && !has_search
+
     function toggleCollapsed() {
         setCollapsed(current => !current)
     }
@@ -56,19 +85,19 @@ export default function DirectMessageList({ onSelectConversation }) {
                     type="button"
                     className="dm-list-toggle"
                     onClick={toggleCollapsed}
-                    aria-expanded={!collapsed}
+                    aria-expanded={!is_collapsed}
                 >
-                    <ChevronIcon collapsed={collapsed} />
+                    <ChevronIcon collapsed={is_collapsed} />
                     <span>Mensajes directos</span>
                 </button>
 
                 <span className="dm-list-count">
-                    {members.length}
+                    {filtered_members.length}
                 </span>
             </header>
 
             {
-                !collapsed
+                !is_collapsed
                 &&
                 <>
                     {
@@ -112,11 +141,19 @@ export default function DirectMessageList({ onSelectConversation }) {
                     }
 
                     {
-                        !members_loading && !members_error && members.length > 0
+                        !members_loading && !members_error && members.length > 0 && filtered_members.length === 0
+                        &&
+                        <p className="dm-list-empty-search">
+                            No se encontraron conversaciones con &ldquo;{search_query.trim()}&rdquo;.
+                        </p>
+                    }
+
+                    {
+                        !members_loading && !members_error && filtered_members.length > 0
                         &&
                         <ul className="dm-list-items">
                             {
-                                members.map(member => {
+                                filtered_members.map(member => {
                                     const is_selected = Boolean(
                                         selected_dm_user_id
                                         && String(member.user_id) === String(selected_dm_user_id)
