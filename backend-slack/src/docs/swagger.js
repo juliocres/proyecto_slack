@@ -70,9 +70,10 @@ responde \`500\` con el cuerpo \`{ "message": "Error connecting to MongoDB" }\`
 
 ## Errores transversales
 
-- **Token ausente** → \`400 "Auth header is requered"\` (asi esta escrito en el codigo).
-- **Header malformado** (sin token despues del espacio) → \`400 "Auth header is malformed"\`.
-- **Token invalido, expirado o con firma incorrecta** → \`401 "Auth token is invalid!"\`.
+- **Token ausente** → \`401 "Auth header is required"\`.
+- **Header malformado** (sin token despues del espacio) → \`401 "Auth header is malformed"\`.
+- **Token expirado** → \`401 "Auth token has expired"\`.
+- **Token invalido o con firma incorrecta** → \`401 "Auth token is invalid!"\`.
 - **ObjectId invalido en la URL** → \`400 "El campo '<campo>' tiene un formato invalido (id incorrecto)"\`.
 - **Falta de membresia en el workspace** → \`403 "No eres miembro de este espacio de trabajo"\`.
 - **Rol insuficiente** → \`403 "No tienes permisos suficientes para hacer esta operacion"\`.
@@ -124,7 +125,7 @@ coincidan con el filtro.
                 scheme: 'bearer',
                 bearerFormat: 'JWT',
                 description:
-                    'JWT de sesion devuelto por POST /api/auth/login. Enviar como `Authorization: Bearer <token>`. El token no expira.',
+                    'JWT de sesion devuelto por POST /api/auth/login. Enviar como `Authorization: Bearer <token>`. Expira segun `JWT_EXPIRES_IN` (por defecto 24h).',
             },
         },
 
@@ -661,16 +662,11 @@ coincidan con el filtro.
             User: {
                 type: 'object',
                 description:
-                    'Documento de usuario tal como lo devuelve MongoDB. ADVERTENCIA: incluye el hash de la contraseña.',
+                    'Documento de usuario devuelto por la API (excluyendo el campo password por seguridad).',
                 properties: {
                     _id: { type: 'string', example: '6aabff9a190ff6061955c889' },
                     nombre: { type: 'string', example: 'maria' },
                     email: { type: 'string', format: 'email', example: 'maria@mail.com' },
-                    password: {
-                        type: 'string',
-                        description: 'Hash bcrypt de la contraseña (NO es la contraseña original).',
-                        example: '$2b$10$abcdefghijklmnopqrstuv',
-                    },
                     fecha_creacion: {
                         type: 'string',
                         format: 'date-time',

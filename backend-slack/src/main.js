@@ -74,9 +74,11 @@ app.use(async (req, res, next) => {
         next()
     } catch (error) {
         console.error("Error connecting to MongoDB:", error);
-
-        res.status(500).json({ message: "Error connecting to MongoDB" });
-        next(error)
+        return res.status(500).json({
+            ok: false,
+            status: 500,
+            message: "Error connecting to MongoDB"
+        });
     }
 })
 

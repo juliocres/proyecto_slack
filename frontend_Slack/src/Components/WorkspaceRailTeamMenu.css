@@ -1,0 +1,305 @@
+/* ============================================
+   WorkspaceRailTeamMenu: menu desplegable del
+   icono del workspace en la barra izquierda
+   ============================================ */
+
+.workspace-rail-team-menu {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.workspace-rail-team-menu .workspace-rail-team {
+  margin-bottom: 0;
+  padding: 0;
+  border: 2px solid transparent;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+.workspace-rail-team-menu .workspace-rail-team:hover,
+.workspace-rail-team-menu .workspace-rail-team--open {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.workspace-rail-team-menu .workspace-rail-team:active {
+  transform: scale(0.96);
+}
+
+.workspace-rail-team-dropdown {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 12px);
+  z-index: 120;
+  width: 288px;
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 8px 0;
+  border: 1px solid #e4e1e5;
+  border-radius: 10px;
+  background-color: var(--color-white);
+  box-shadow: 0 10px 30px rgba(29, 28, 29, 0.24);
+  color: var(--color-text);
+}
+
+.workspace-rail-team-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 16px 10px;
+}
+
+.workspace-rail-team-badge {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background-color: var(--color-primary);
+  color: var(--color-text-on-primary);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+
+.workspace-rail-team-identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.workspace-rail-team-name {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.workspace-rail-team-meta {
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.workspace-rail-team-divider {
+  height: 1px;
+  margin: 6px 0;
+  background-color: #eceaec;
+}
+
+.workspace-rail-team-section-label {
+  padding: 4px 16px 6px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+/* --- Lista de espacios de trabajo estilo Slack --- */
+.workspace-rail-team-list {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.workspace-rail-team-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.workspace-rail-team-list::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background-color: #d6d0d8;
+}
+
+.workspace-rail-team-ws-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 12px);
+  margin: 0 6px 2px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background-color: transparent;
+  color: var(--color-text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.workspace-rail-team-ws-item:hover {
+  background-color: #f4ecf7;
+}
+
+.workspace-rail-team-ws-item--active {
+  background-color: #f4ecf7;
+}
+
+.workspace-rail-team-ws-avatar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  color: var(--color-text-on-primary);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+
+.workspace-rail-team-ws-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.workspace-rail-team-ws-name {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.workspace-rail-team-ws-meta {
+  color: var(--color-text-muted);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.workspace-rail-team-ws-check {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  color: var(--color-primary);
+}
+
+.workspace-rail-team-state {
+  margin: 0;
+  padding: 8px 16px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.workspace-rail-team-state--error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--color-error-text);
+}
+
+.workspace-rail-team-retry {
+  padding: 4px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  background-color: var(--color-white);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.workspace-rail-team-retry:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* --- Items de accion --- */
+.workspace-rail-team-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 12px);
+  margin: 0 6px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.workspace-rail-team-item span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.workspace-rail-team-item:hover:not(:disabled) {
+  background-color: #f4ecf7;
+  color: var(--color-primary);
+}
+
+.workspace-rail-team-item svg {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.workspace-rail-team-item:hover:not(:disabled) svg {
+  color: var(--color-primary);
+}
+
+.workspace-rail-team-item:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.workspace-rail-team-item--danger {
+  color: var(--color-error-text);
+}
+
+.workspace-rail-team-item--danger svg {
+  color: var(--color-error-text);
+}
+
+.workspace-rail-team-item--danger:hover:not(:disabled) {
+  background-color: var(--color-error-bg);
+  color: var(--color-error-text);
+}
+
+.workspace-rail-team-item--danger:hover:not(:disabled) svg {
+  color: var(--color-error-text);
+}
+
+.workspace-rail-team-add-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background-color: #f1eef2;
+  color: var(--color-text);
+}
+
+.workspace-rail-team-item--add:hover .workspace-rail-team-add-icon {
+  background-color: var(--color-primary);
+  color: var(--color-text-on-primary);
+}
+
+.workspace-rail-team-item--add:hover .workspace-rail-team-add-icon svg {
+  color: var(--color-text-on-primary);
+}

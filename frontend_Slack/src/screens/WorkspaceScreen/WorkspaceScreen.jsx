@@ -4,8 +4,9 @@ import { useWorkspace } from "../../context/WorkspaceContext"
 import { useChannel } from "../../context/ChannelContext"
 import { useMessages } from "../../context/MessageContext"
 import { useDirectMessages } from "../../context/DirectMessageContext"
-import { getAvatarColor, getInitial, getInitials } from "../../utils/avatar"
+import { getAvatarColor, getInitial } from "../../utils/avatar"
 import WorkspaceSidebar from "../../Components/WorkspaceSidebar"
+import WorkspaceRailTeamMenu from "../../Components/WorkspaceRailTeamMenu"
 import ChannelMenu from "../../Components/ChannelMenu"
 import ChannelMessages from "../../Components/ChannelMessages"
 import ChannelMembersModal from "../../Components/ChannelMembersModal"
@@ -129,11 +130,8 @@ function SendIcon() {
 /* --- Barra fina izquierda --- */
 
 function WorkspaceRail({ is_available, onOpenProfile }) {
-    const { workspace, workspace_loading, members, current_user } = useWorkspace()
+    const { members, current_user } = useWorkspace()
     const { selected_dm_member, selectDmUser } = useDirectMessages()
-
-    const workspace_name = workspace?.nombre
-        || (workspace_loading ? "..." : "Workspace")
 
     function handleOpenDirectMessages() {
         if (members.length === 0) {
@@ -153,14 +151,7 @@ function WorkspaceRail({ is_available, onOpenProfile }) {
     return (
         <nav className="workspace-rail" aria-label="Navegación principal">
 
-            <Link
-                to="/"
-                className="workspace-rail-team"
-                title={workspace_name}
-                aria-label={`Volver al inicio. ${workspace_name}`}
-            >
-                {getInitials(workspace_name)}
-            </Link>
+            <WorkspaceRailTeamMenu />
 
             <Link
                 to="/"

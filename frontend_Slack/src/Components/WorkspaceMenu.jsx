@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react"
-import { useNavigate } from "react-router"
+import { Link, useNavigate } from "react-router"
 import { useWorkspace } from "../context/WorkspaceContext"
 import { clearAuthToken } from "../utils/authToken"
 import { getInitials } from "../utils/avatar"
 import InviteMemberModal from "./InviteMemberModal"
+import EditWorkspaceModal from "./EditWorkspaceModal"
+import DeleteWorkspaceModal from "./DeleteWorkspaceModal"
 import "./WorkspaceMenu.css"
 
 function ChevronDownIcon({ open }) {
@@ -36,6 +38,36 @@ function UserPlusIcon() {
     )
 }
 
+function EditIcon() {
+    return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+    )
+}
+
+function TrashIcon() {
+    return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 6h18" />
+            <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+            <path d="M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6" />
+            <line x1="10" y1="11" x2="10" y2="17" />
+            <line x1="14" y1="11" x2="14" y2="17" />
+        </svg>
+    )
+}
+
+function HomeIcon() {
+    return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m3 10 9-7 9 7" />
+            <path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9" />
+        </svg>
+    )
+}
+
 function LogoutIcon() {
     return (
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -48,9 +80,13 @@ function LogoutIcon() {
 
 /*
 Menu desplegable del nombre del espacio de trabajo en WorkspaceSidebar (estilo Slack).
+Visible en todas las resoluciones (incluyendo movil < 700px donde el rail se oculta).
 Incluye:
     - Invitar a una persona al espacio de trabajo (owners y admins)
-    - Cerrar sesion (misma logica que UserProfileMenu)
+    - Editar espacio de trabajo (owners y admins)
+    - Eliminar espacio de trabajo (owner)
+    - Cambiar de espacio de trabajo (volver al inicio)
+    - Cerrar sesion
 */
 export default function WorkspaceMenu() {
 
@@ -59,19 +95,23 @@ export default function WorkspaceMenu() {
         workspace,
         workspace_loading,
         members,
-        current_role
+        current_role,
+        reloadWorkspace
     } = useWorkspace()
 
     const navigate = useNavigate()
 
     const [menu_open, setMenuOpen] = useState(false)
     const [invite_modal_open, setInviteModalOpen] = useState(false)
+    const [edit_modal_open, setEditModalOpen] = useState(false)
+    const [delete_modal_open, setDeleteModalOpen] = useState(false)
     const menu_ref = useRef(null)
 
     const workspace_name = workspace?.nombre
         || (workspace_loading ? "Cargando..." : "Espacio de trabajo")
 
-    const can_invite = current_role === "owner" || current_role === "admin"
+    const can_manage = Boolean(workspace) && (current_role === "owner" || current_role === "admin")
+    const can_delete = Boolean(workspace) && current_role === "owner"
 
     useEffect(
         () => {
@@ -102,22 +142,46 @@ export default function WorkspaceMenu() {
         [menu_open]
     )
 
-    //Cerrar el menu si cambia el workspace
+    //Cerrar el menu y modales si cambia el workspace
     useEffect(
         () => {
             setMenuOpen(false)
             setInviteModalOpen(false)
+            setEditModalOpen(false)
+            setDeleteModalOpen(false)
         },
         [workspace_id]
     )
 
     function handleOpenInviteModal() {
-        if (!can_invite) {
+        if (!can_manage) {
             return
         }
 
         setMenuOpen(false)
         setInviteModalOpen(true)
+    }
+
+    function handleOpenEditModal() {
+        if (!can_manage) {
+            return
+        }
+
+        setMenuOpen(false)
+        setEditModalOpen(true)
+    }
+
+    function handleOpenDeleteModal() {
+        if (!can_delete) {
+            return
+        }
+
+        setMenuOpen(false)
+        setDeleteModalOpen(true)
+    }
+
+    function handleWorkspaceDeleted() {
+        navigate("/", { replace: true })
     }
 
     function handleLogout() {
@@ -173,9 +237,9 @@ export default function WorkspaceMenu() {
                             className="workspace-menu-item"
                             role="menuitem"
                             onClick={handleOpenInviteModal}
-                            disabled={!can_invite}
+                            disabled={!can_manage}
                             title={
-                                can_invite
+                                can_manage
                                     ? `Invitar personas a ${workspace_name}`
                                     : "Solo owners y admins pueden invitar personas"
                             }
@@ -184,7 +248,49 @@ export default function WorkspaceMenu() {
                             <span>Invitar personas a {workspace_name}</span>
                         </button>
 
+                        <button
+                            type="button"
+                            className="workspace-menu-item"
+                            role="menuitem"
+                            onClick={handleOpenEditModal}
+                            disabled={!can_manage}
+                            title={
+                                can_manage
+                                    ? `Editar ${workspace_name}`
+                                    : "Solo owners y admins pueden editar el espacio de trabajo"
+                            }
+                        >
+                            <EditIcon />
+                            <span>Editar espacio de trabajo</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            className="workspace-menu-item workspace-menu-item--danger"
+                            role="menuitem"
+                            onClick={handleOpenDeleteModal}
+                            disabled={!can_delete}
+                            title={
+                                can_delete
+                                    ? `Eliminar ${workspace_name}`
+                                    : "Solo el owner puede eliminar el espacio de trabajo"
+                            }
+                        >
+                            <TrashIcon />
+                            <span>Eliminar espacio de trabajo</span>
+                        </button>
+
                         <div className="workspace-menu-divider" />
+
+                        <Link
+                            to="/"
+                            className="workspace-menu-item"
+                            role="menuitem"
+                            onClick={() => setMenuOpen(false)}
+                        >
+                            <HomeIcon />
+                            <span>Cambiar de espacio de trabajo</span>
+                        </Link>
 
                         <button
                             type="button"
@@ -205,6 +311,28 @@ export default function WorkspaceMenu() {
                 invite_modal_open
                 &&
                 <InviteMemberModal onClose={() => setInviteModalOpen(false)} />
+            }
+
+            {
+                edit_modal_open && workspace
+                &&
+                <EditWorkspaceModal
+                    key={workspace._id}
+                    workspace={workspace}
+                    onClose={() => setEditModalOpen(false)}
+                    onUpdated={reloadWorkspace}
+                />
+            }
+
+            {
+                delete_modal_open && workspace
+                &&
+                <DeleteWorkspaceModal
+                    key={workspace._id}
+                    workspace={workspace}
+                    onClose={() => setDeleteModalOpen(false)}
+                    onDeleted={handleWorkspaceDeleted}
+                />
             }
         </>
     )

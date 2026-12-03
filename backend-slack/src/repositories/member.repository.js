@@ -64,7 +64,7 @@ class MemberRepository {
         .select('rol fecha_creacion fk_id_espacio_trabajo')
         .populate(
             'fk_id_espacio_trabajo',
-            'nombre fecha_creacion'
+            'nombre description fecha_creacion'
         )
 
         //Descartamos membresias huerfanas (membresias cuyo workspace ya no existe,
@@ -78,6 +78,7 @@ class MemberRepository {
                     member_rol: membership.rol,
                     workspace_id: membership.fk_id_espacio_trabajo._id,
                     workspace_nombre: membership.fk_id_espacio_trabajo.nombre,
+                    workspace_description: membership.fk_id_espacio_trabajo.description ?? '',
                     workspace_fecha_creacion: membership.fk_id_espacio_trabajo.fecha_creacion
                 }
             }

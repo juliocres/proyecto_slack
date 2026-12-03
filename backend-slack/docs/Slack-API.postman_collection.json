@@ -1,0 +1,574 @@
+{
+  "info": {
+    "_postman_id": "a7f2e8b1-9c44-4d30-9f1a-8e6b4c2d1024",
+    "name": "Slack API - Trabajo Integrador Final",
+    "description": "Colección completa de endpoints de la API REST de Slack (Node.js + Express + MongoDB + JWT).\n\n### Uso rápido\n1. La variable `base_url` apunta por defecto al despliegue público (`https://proyectoslack-backend-slack.vercel.app`); para probar en local cambiala a `http://localhost:8080`.\n2. Ejecutá `Auth -> Register` y verificá el email recibido.\n3. Ejecutá `Auth -> Login`: el script de test guarda automáticamente `auth_token` en las variables de la colección.\n4. Al crear un workspace, canal o mensaje, los scripts guardan `workspace_id`, `channel_id`, `message_id` y `dm_message_id` automáticamente.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{auth_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "base_url", "value": "https://proyectoslack-backend-slack.vercel.app" },
+    { "key": "auth_token", "value": "" },
+    { "key": "user_id", "value": "" },
+    { "key": "target_user_id", "value": "" },
+    { "key": "workspace_id", "value": "" },
+    { "key": "member_id", "value": "" },
+    { "key": "channel_id", "value": "" },
+    { "key": "message_id", "value": "" },
+    { "key": "dm_message_id", "value": "" },
+    { "key": "verification_token", "value": "" },
+    { "key": "reset_token", "value": "" },
+    { "key": "invitation_token", "value": "" },
+    { "key": "user_email", "value": "maria@mail.com" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "description": "Registro, verificación de email, login con JWT con expiración y restablecimiento de contraseña.",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"maria\",\n  \"email\": \"{{user_email}}\",\n  \"password\": \"ClaveSegura123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Verify Email",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/auth/verify-email?verification_token={{verification_token}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "verify-email"],
+              "query": [
+                { "key": "verification_token", "value": "{{verification_token}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Resend Verification Email",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/auth/verify-email/{{user_email}}/resend",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "verify-email", "{{user_email}}", "resend"]
+            }
+          }
+        },
+        {
+          "name": "Login (guarda auth_token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.ok && json.data && json.data.auth_token) {",
+                  "    pm.collectionVariables.set('auth_token', json.data.auth_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{user_email}}\",\n  \"password\": \"ClaveSegura123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{user_email}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/forgot-password",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "forgot-password"]
+            }
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reset_token\": \"{{reset_token}}\",\n  \"email\": \"{{user_email}}\",\n  \"nueva_password\": \"NuevaClave123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/reset-password",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "reset-password"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Users",
+      "description": "Listado, detalle y baja de la propia cuenta (protegido con JWT y sin exponer el campo password).",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users"]
+            }
+          }
+        },
+        {
+          "name": "Get User By Id",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "{{user_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Own Account",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "{{user_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Workspaces",
+      "description": "CRUD completo de espacios de trabajo y consulta de sus miembros.",
+      "item": [
+        {
+          "name": "Get My Workspaces",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/workspaces",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces"]
+            }
+          }
+        },
+        {
+          "name": "Create Workspace (guarda workspace_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.ok && json.data && json.data.workspace_created && json.data.workspace_created._id) {",
+                  "    pm.collectionVariables.set('workspace_id', json.data.workspace_created._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Equipo de desarrollo\",\n  \"description\": \"Espacio de trabajo para el proyecto final\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/workspaces",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces"]
+            }
+          }
+        },
+        {
+          "name": "Get Workspace By Id",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Workspace Members",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/members",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "members"]
+            }
+          }
+        },
+        {
+          "name": "Update Workspace (owner/admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Equipo Full-Stack\",\n  \"description\": \"Descripción actualizada del espacio de trabajo\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Workspace (owner)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Members",
+      "description": "Invitación por correo, aceptación mediante token y eliminación de miembros.",
+      "item": [
+        {
+          "name": "Invite Member (owner/admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"pedro@mail.com\",\n  \"rol\": \"user\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/members/invite",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "members", "invite"]
+            }
+          }
+        },
+        {
+          "name": "Accept Invitation",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/members/accept-invite/{{invitation_token}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "members", "accept-invite", "{{invitation_token}}"]
+            }
+          }
+        },
+        {
+          "name": "Remove Member (owner/admin)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/members/{{member_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "members", "{{member_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Channels",
+      "description": "CRUD completo de canales dentro de un espacio de trabajo y opción de abandonar un canal.",
+      "item": [
+        {
+          "name": "Get Channels By Workspace",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/channels",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "channels"]
+            }
+          }
+        },
+        {
+          "name": "Create Channel (guarda channel_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.ok && json.data && json.data.channel_created && json.data.channel_created._id) {",
+                  "    pm.collectionVariables.set('channel_id', json.data.channel_created._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"proyecto-final\",\n  \"description\": \"Coordinación del proyecto final del curso\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/channels",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "channels"]
+            }
+          }
+        },
+        {
+          "name": "Get Channel By Id",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/channels/{{channel_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "channels", "{{channel_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Channel (owner/admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"proyecto-integrador\",\n  \"description\": \"Canal actualizado del proyecto\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/channels/{{channel_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "channels", "{{channel_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Leave Channel",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/channels/{{channel_id}}/leave",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "channels", "{{channel_id}}", "leave"]
+            }
+          }
+        },
+        {
+          "name": "Delete Channel (owner/admin)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/channels/{{channel_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "channels", "{{channel_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Channel Messages",
+      "description": "CRUD completo de mensajes dentro de un canal.",
+      "item": [
+        {
+          "name": "Get Channel Messages",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/channels/{{channel_id}}/messages",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "channels", "{{channel_id}}", "messages"]
+            }
+          }
+        },
+        {
+          "name": "Send Channel Message (guarda message_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.ok && json.data && json.data.message_created && json.data.message_created._id) {",
+                  "    pm.collectionVariables.set('message_id', json.data.message_created._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"¡Hola equipo! Ya subí los cambios al repositorio.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/channels/{{channel_id}}/messages",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "channels", "{{channel_id}}", "messages"]
+            }
+          }
+        },
+        {
+          "name": "Update Channel Message (autor)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"¡Hola equipo! Mensaje editado correctamente.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/channels/{{channel_id}}/messages/{{message_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "channels", "{{channel_id}}", "messages", "{{message_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Channel Message (autor o owner/admin)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/channels/{{channel_id}}/messages/{{message_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "channels", "{{channel_id}}", "messages", "{{message_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Direct Messages",
+      "description": "CRUD completo de mensajes directos entre miembros del mismo workspace.",
+      "item": [
+        {
+          "name": "Get Direct Messages",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/direct-messages/{{target_user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "direct-messages", "{{target_user_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Send Direct Message (guarda dm_message_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.ok && json.data && json.data.message_created && json.data.message_created._id) {",
+                  "    pm.collectionVariables.set('dm_message_id', json.data.message_created._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Hola, ¿tenés un minuto para revisar el PR?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/direct-messages/{{target_user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "direct-messages", "{{target_user_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Direct Message (remitente)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Hola, ya actualicé el PR con las correcciones.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/direct-messages/{{target_user_id}}/{{dm_message_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "direct-messages", "{{target_user_id}}", "{{dm_message_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Direct Message (remitente)",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/direct-messages/{{target_user_id}}/{{dm_message_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "direct-messages", "{{target_user_id}}", "{{dm_message_id}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

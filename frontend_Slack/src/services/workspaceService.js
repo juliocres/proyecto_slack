@@ -105,3 +105,55 @@ export async function inviteMemberToWorkspace(workspace_id, email, rol){
     }
     return response_body
 }
+
+/*
+Actualizar nombre y descripcion de un espacio de trabajo:
+PUT /api/workspaces/:workspace_id
+body: { name, description }
+Requiere rol owner o admin.
+*/
+export async function updateWorkspace(workspace_id, name, description){
+    const auth_token = localStorage.getItem('auth_token')
+    const response_http = await fetch(
+            API_URL + `/api/workspaces/${workspace_id}`,
+            {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `bearer ${auth_token}`
+                },
+                body: JSON.stringify({
+                    name: name,
+                    description: description
+                })
+            }
+        )
+    const response_body = await response_http.json()
+    if(!response_body.ok){
+        throw new Error(response_body.message)
+    }
+    return response_body
+}
+
+/*
+Eliminar un espacio de trabajo y sus membresias:
+DELETE /api/workspaces/:workspace_id
+Requiere rol owner.
+*/
+export async function deleteWorkspace(workspace_id){
+    const auth_token = localStorage.getItem('auth_token')
+    const response_http = await fetch(
+            API_URL + `/api/workspaces/${workspace_id}`,
+            {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `bearer ${auth_token}`
+                }
+            }
+        )
+    const response_body = await response_http.json()
+    if(!response_body.ok){
+        throw new Error(response_body.message)
+    }
+    return response_body
+}

@@ -7,12 +7,12 @@ function authMiddleware (request, response, next){
 
         const auth_header = request.headers.authorization 
         if(!auth_header){
-            throw new ServerError('Auth header is requered', 400)
+            throw new ServerError('Auth header is required', 401)
         }
     
         const auth_token = auth_header.split(' ')[1] 
         if(!auth_token){
-            throw new ServerError('Auth header is malformed', 400)
+            throw new ServerError('Auth header is malformed', 401)
         }
 
         const {id, name, email} = jwt.verify(auth_token, ENVIRONMENT.JWT_SECRET)

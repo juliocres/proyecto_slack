@@ -13,13 +13,10 @@ const user_router = express.Router()
  *       - Users
  *     summary: Listar todos los usuarios
  *     description: |
- *       Devuelve todos los usuarios registrados, sin paginacion y sin
- *       autenticacion.
- *
- *       **Advertencia de seguridad:** cada usuario incluye el hash de su
- *       contraseña (`password`) y el estado de verificacion del email. Este es
- *       el comportamiento actual de la API.
- *     security: []
+ *       Devuelve todos los usuarios registrados (sin exponer el campo
+ *       `password`). Requiere autenticacion JWT.
+ *     security:
+ *       - bearerAuth: []
  *     responses:
  *       '200':
  *         description: Lista de usuarios.
@@ -27,11 +24,14 @@ const user_router = express.Router()
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/UsersListResponse'
+ *       '401':
+ *         $ref: '#/components/responses/Unauthorized'
  *       '500':
  *         $ref: '#/components/responses/InternalServerError'
  */
 user_router.get(
     '/',
+    authMiddleware,
     getUsers
 )
 
@@ -43,11 +43,10 @@ user_router.get(
  *       - Users
  *     summary: Obtener un usuario por id
  *     description: |
- *       Busca un usuario por su ObjectId. Sin autenticacion.
- *
- *       **Advertencia de seguridad:** la respuesta incluye el hash de la
- *       contraseña (`password`). Este es el comportamiento actual de la API.
- *     security: []
+ *       Busca un usuario por su ObjectId (sin exponer el campo `password`).
+ *       Requiere autenticacion JWT.
+ *     security:
+ *       - bearerAuth: []
  *     parameters:
  *       - $ref: '#/components/parameters/UserId'
  *     responses:
@@ -66,7 +65,9 @@ user_router.get(
  *             example:
  *               ok: false
  *               status: 400
- *               message: El campo '_id' tiene un formato invalido (id incorrecto)
+ *               message: El campo 'user_id' tiene un formato invalido (id incorrecto)
+ *       '401':
+ *         $ref: '#/components/responses/Unauthorized'
  *       '404':
  *         description: No existe un usuario con ese id.
  *         content:
@@ -82,6 +83,7 @@ user_router.get(
  */
 user_router.get(
     '/:user_id',
+    authMiddleware,
     validateObjectIdParams('user_id'),
     getUserById
 )
