@@ -21,8 +21,8 @@ const COLOR_TEXT_MUTED = '#616061'     // --color-text-muted de la app
 
 export function invitation_email_template(invitation_token, workspace){
 
-    //El link hace un GET directo al endpoint de la API que acepta la invitacion
-    const accept_invitation_url = `${ENVIRONMENT.URL_BACKEND}/api/workspaces/${workspace._id}/members/accept-invite/${invitation_token}`
+    //El link abre la pantalla del frontend (igual que /verify-email), que llama a la API para aceptar la invitacion
+    const accept_invitation_url = `${ENVIRONMENT.URL_FRONTEND}/accept-invite?workspace_id=${workspace._id}&invitation_token=${invitation_token}`
 
     return `
         <!DOCTYPE html>

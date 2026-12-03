@@ -180,3 +180,23 @@ export async function removeMemberFromWorkspace(workspace_id, member_id){
     }
     return response_body
 }
+
+
+/*
+Aceptar una invitacion a un espacio de trabajo:
+GET /api/workspaces/:workspace_id/members/accept-invite/:invitation_token
+Endpoint publico: el token firmado del enlace actua como credencial.
+*/
+export async function acceptWorkspaceInvitation(workspace_id, invitation_token){
+    const response_http = await fetch(
+            API_URL + `/api/workspaces/${workspace_id}/members/accept-invite/${invitation_token}`,
+            {
+                method: 'GET'
+            }
+        )
+    const response_body = await response_http.json()
+    if(!response_body.ok){
+        throw new Error(response_body.message)
+    }
+    return response_body
+}

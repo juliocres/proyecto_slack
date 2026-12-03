@@ -2,7 +2,7 @@
 
 Interfaz web responsiva (`2000px` a `320px`) inspirada en Slack, desarrollada con **React 19, Vite y React Router**, integrada por completo con la API REST del backend.
 
-- **Aplicación desplegada (Vercel):** https://proyecto-slack-8918.vercel.app
+- **Aplicación desplegada (Vercel):** https://workchat-proyecto-final-utn.vercel.app
 - **Backend conectado:** https://proyectoslack-backend-slack.vercel.app
 
 ---
@@ -21,7 +21,7 @@ Interfaz web responsiva (`2000px` a `320px`) inspirada en Slack, desarrollada co
 - **Listado y acceso** a los espacios de trabajo en `HomeScreen` (`/`).
 - **Creación** de nuevos workspaces (`/workspaces/new`).
 - **Selector estilo Slack + edición y eliminación** de workspaces desde el menú del rail izquierdo (`WorkspaceRailTeamMenu`) y desde el menú del encabezado del sidebar (`WorkspaceMenu`, accesible también en móvil `< 700px`).
-- **Gestión de miembros:** invitación por email con selección de rol (`user` o `admin`, `InviteMemberModal`) y expulsión de miembros con confirmación (`ChannelMembersModal`) para owners y admins.
+- **Gestión de miembros:** invitación por email con selección de rol (`user` o `admin`, `InviteMemberModal`), pantalla de aceptación de invitación (`/accept-invite`, `AcceptInviteScreen`) y expulsión de miembros con confirmación (`ChannelMembersModal`) para owners y admins.
 
 ### Canales, mensajes y mensajes directos
 - **CRUD completo de canales:** listar, filtrar por búsqueda, consultar detalle actualizado (`GET /channels/:channel_id`) y miembros (`ChannelMembersModal`), crear, editar (`owner`/`admin`), eliminar (`owner`/`admin`) y abandonar canal (`ChannelMenu` + `LeaveChannelModal`) para cualquier miembro.

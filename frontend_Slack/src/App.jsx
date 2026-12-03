@@ -6,6 +6,7 @@ import WorkspaceScreen from './screens/WorkspaceScreen/WorkspaceScreen'
 import LoginScreen from './screens/LoginScreen/LoginScreen'
 import RegisterScreen from './screens/RegisterScreen/RegisterScreen'
 import VerifyEmailScreen from './screens/VerifyEmailScreen/VerifyEmailScreen'
+import AcceptInviteScreen from './screens/AcceptInviteScreen/AcceptInviteScreen'
 import ResendEmailScreen from './screens/ResendEmailScreen/ResendEmailScreen'
 import ForgotPasswordScreen from './screens/ForgotPasswordScreen/ForgotPasswordScreen'
 import ResetPasswordScreen from './screens/ResetPasswordScreen/ResetPasswordScreen'
@@ -47,6 +48,8 @@ const App = () => {
         <Route path='/register' element={<RegisterScreen/>} />
 
         <Route path='/verify-email' element={<VerifyEmailScreen/>} />
+
+        <Route path='/accept-invite' element={<AcceptInviteScreen/>} />
 
         <Route path='/resend_email_verification' element={<ResendEmailScreen/>} />
 

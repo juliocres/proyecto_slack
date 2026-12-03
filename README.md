@@ -8,7 +8,7 @@ Implementa autenticación segura (hash con `bcrypt`, JWT Bearer con expiración 
 
 ## Enlaces de despliegue público
 
-- **Frontend (React + Vite):** https://proyecto-slack-8918.vercel.app
+- **Frontend (React + Vite):** https://workchat-proyecto-final-utn.vercel.app
 - **Backend (Express API):** https://proyectoslack-backend-slack.vercel.app
 - **Documentación interactiva (Swagger UI):** https://proyectoslack-backend-slack.vercel.app/api/docs
 - **Colección de Postman:** [backend-slack/docs/Slack-API.postman_collection.json](./backend-slack/docs/Slack-API.postman_collection.json)
