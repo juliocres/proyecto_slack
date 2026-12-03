@@ -363,7 +363,15 @@
   white-space: nowrap;
 }
 
-.channel-members-dm-btn {
+.channel-members-item-actions {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.channel-members-dm-btn,
+.channel-members-remove-btn {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -378,11 +386,13 @@
   font-weight: 700;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+  transition: opacity 0.12s ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 }
 
 .channel-members-item:hover .channel-members-dm-btn,
-.channel-members-item:focus-within .channel-members-dm-btn {
+.channel-members-item:focus-within .channel-members-dm-btn,
+.channel-members-item:hover .channel-members-remove-btn,
+.channel-members-item:focus-within .channel-members-remove-btn {
   opacity: 1;
 }
 
@@ -390,6 +400,16 @@
   border-color: var(--color-primary);
   background-color: #f8f4fa;
   color: var(--color-primary);
+}
+
+.channel-members-remove-btn {
+  border-color: var(--color-error-border);
+  color: var(--color-error-text);
+}
+
+.channel-members-remove-btn:hover {
+  border-color: var(--color-error-text);
+  background-color: var(--color-error-bg);
 }
 
 /* --- Estados vacío / carga / error --- */
@@ -549,12 +569,14 @@
     font-size: 13px;
   }
 
-  .channel-members-dm-btn {
+  .channel-members-dm-btn,
+  .channel-members-remove-btn {
     opacity: 1;
     padding: 6px 8px;
   }
 
-  .channel-members-dm-btn span {
+  .channel-members-dm-btn span,
+  .channel-members-remove-btn span {
     display: none;
   }
 }

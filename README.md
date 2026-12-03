@@ -75,7 +75,7 @@ Implementa autenticación segura (hash con `bcrypt`, JWT Bearer con expiración 
 ### Frontend responsivo (`2000px` a `320px`)
 - Pantallas de **registro, verificación de email, reenvío, login, forgot/reset password**.
 - **HomeScreen**: listado de espacios de trabajo, creación de workspaces y cierre de sesión.
-- **WorkspaceScreen**: diseño de 3 columnas en escritorio y navegación adaptada a móvil (`< 700px` hasta `320px`) con CRUD completo de workspaces (editar/eliminar/cambiar desde el rail y desde `WorkspaceMenu`), canales, miembros (invitación por email), mensajes de canal y mensajes directos.
+- **WorkspaceScreen**: diseño de 3 columnas en escritorio y navegación adaptada a móvil (`< 700px` hasta `320px`) manteniendo el rail izquierdo siempre visible y escalando menús desplegables, modales y el panel de perfil hasta `320px`. Incluye CRUD completo de workspaces (editar/eliminar/cambiar desde el rail y desde `WorkspaceMenu`), canales (crear, editar, eliminar y abandonar), miembros (invitación por email y expulsión), mensajes de canal y mensajes directos (con botón **Actualizar chat** en `.workspace-channel-tabs`), además de eliminación de la propia cuenta desde el panel de perfil.
 
 ---
 

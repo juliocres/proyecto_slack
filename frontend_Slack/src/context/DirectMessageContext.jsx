@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react"
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react"
 import {
     getDirectMessages as getDirectMessagesRequest,
     sendDirectMessage as sendDirectMessageRequest,
@@ -29,12 +29,18 @@ export function DirectMessageProvider({ children }) {
     const [loaded_dm_key, setLoadedDmKey] = useState(null)
 
     const [loading, setLoading] = useState(false)
+    const [refreshing, setRefreshing] = useState(false)
     const [error, setError] = useState(null)
 
     const [sending, setSending] = useState(false)
     const [send_error, setSendError] = useState(null)
 
     const [reload_counter, setReloadCounter] = useState(0)
+
+    const active_dm_key_ref = useRef(null)
+    active_dm_key_ref.current = workspace_id && selected_dm_user_id
+        ? `${workspace_id}:${selected_dm_user_id}`
+        : null
 
     //Al cambiar de workspace limpiamos el DM seleccionado
     useEffect(
@@ -77,6 +83,8 @@ export function DirectMessageProvider({ children }) {
 
     useEffect(
         () => {
+            setRefreshing(false)
+
             if (!workspace_id || !selected_dm_user_id) {
                 setDmMessagesState([])
                 setLoadedDmKey(null)
@@ -147,6 +155,51 @@ export function DirectMessageProvider({ children }) {
 
     function reloadDirectMessages() {
         setReloadCounter(counter => counter + 1)
+    }
+
+    /*
+    Actualiza los mensajes directos de la conversacion actual sin vaciar la pantalla.
+    */
+    async function refreshDirectMessages() {
+        if (!workspace_id || !selected_dm_user_id || loading || refreshing) {
+            return
+        }
+
+        const request_key = `${workspace_id}:${selected_dm_user_id}`
+        const target_user_id = selected_dm_user_id
+
+        setRefreshing(true)
+        setError(null)
+
+        try {
+            const response = await getDirectMessagesRequest(
+                workspace_id,
+                target_user_id
+            )
+
+            if (active_dm_key_ref.current !== request_key) {
+                return
+            }
+
+            const message_list = response?.data?.messages
+
+            setLoadedDmKey(request_key)
+            setDmMessagesState(
+                Array.isArray(message_list) ? message_list : []
+            )
+        }
+        catch (request_error) {
+            if (active_dm_key_ref.current !== request_key) {
+                return
+            }
+
+            setError(request_error.message)
+        }
+        finally {
+            if (active_dm_key_ref.current === request_key) {
+                setRefreshing(false)
+            }
+        }
     }
 
     function clearSendDmError() {
@@ -263,8 +316,10 @@ export function DirectMessageProvider({ children }) {
         clearSelectedDm,
         direct_messages,
         dm_loading: loading,
+        dm_refreshing: refreshing,
         dm_error: error,
         reloadDirectMessages,
+        refreshDirectMessages,
         sendDirectMessage,
         sending_dm: sending,
         send_dm_error: send_error,

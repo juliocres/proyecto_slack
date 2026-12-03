@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useWorkspace } from "../context/WorkspaceContext"
 import { useDirectMessages } from "../context/DirectMessageContext"
+import { getChannelById } from "../services/channelService"
+import { removeMemberFromWorkspace } from "../services/workspaceService"
 import { getAvatarColor, getInitial } from "../utils/avatar"
 import InviteMemberModal from "./InviteMemberModal"
 import "./ChannelMembersModal.css"
+import "./DeleteChannelModal.css"
 
 const ROLE_ORDER = {
     owner: 0,
@@ -107,10 +110,30 @@ function MessageIcon() {
     )
 }
 
+function UserMinusIcon({ size = 14 }) {
+    return (
+        <svg
+            width={size}
+            height={size}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="8.5" cy="7" r="4" />
+            <line x1="23" y1="11" x2="17" y2="11" />
+        </svg>
+    )
+}
+
 /*
 Ventana estilo Slack con los detalles y miembros del canal:
     - Pestana "Miembros" (activa por defecto) con buscador en tiempo real
-    - Opcion "Agregar personas" visible solo para owners y admins
+    - Opcion "Agregar personas" y "Expulsar" visibles solo para owners y admins
     - Lista de miembros del canal con rol y acceso directo a mensajes directos
     - Pestana "Acerca de" con la descripcion y fecha de creacion del canal
 */
@@ -120,6 +143,7 @@ export default function ChannelMembersModal({
     onClose
 }) {
     const {
+        workspace_id,
         workspace,
         members,
         current_user,
@@ -134,18 +158,54 @@ export default function ChannelMembersModal({
     const [active_tab, setActiveTab] = useState(initial_tab)
     const [search_query, setSearchQuery] = useState("")
     const [invite_modal_open, setInviteModalOpen] = useState(false)
+    const [channel_detail, setChannelDetail] = useState(null)
+    const [member_to_remove, setMemberToRemove] = useState(null)
+    const [removing_member, setRemovingMember] = useState(false)
+    const [remove_error, setRemoveError] = useState(null)
 
     const search_input_ref = useRef(null)
 
     const can_add_people = current_role === "owner" || current_role === "admin"
 
+    //Trae el detalle actualizado del canal desde GET /api/workspaces/:workspace_id/channels/:channel_id
     useEffect(
         () => {
-            if (active_tab === "members" && !invite_modal_open) {
+            if (!workspace_id || !channel?._id) {
+                setChannelDetail(null)
+                return
+            }
+
+            let cancelled = false
+
+            async function loadChannelDetail() {
+                try {
+                    const response = await getChannelById(workspace_id, channel._id)
+
+                    if (!cancelled) {
+                        setChannelDetail(response?.data?.channel_selected ?? null)
+                    }
+                }
+                catch {
+                    //Si falla la consulta mantenemos los datos locales del canal
+                }
+            }
+
+            loadChannelDetail()
+
+            return () => {
+                cancelled = true
+            }
+        },
+        [workspace_id, channel?._id]
+    )
+
+    useEffect(
+        () => {
+            if (active_tab === "members" && !invite_modal_open && !member_to_remove) {
                 search_input_ref.current?.focus()
             }
         },
-        [active_tab, invite_modal_open]
+        [active_tab, invite_modal_open, member_to_remove]
     )
 
     useEffect(
@@ -156,6 +216,14 @@ export default function ChannelMembersModal({
 
             function handleKeyDown(event) {
                 if (event.key === "Escape") {
+                    if (member_to_remove) {
+                        if (!removing_member) {
+                            setMemberToRemove(null)
+                            setRemoveError(null)
+                        }
+                        return
+                    }
+
                     onClose()
                 }
             }
@@ -163,7 +231,7 @@ export default function ChannelMembersModal({
             document.addEventListener("keydown", handleKeyDown)
             return () => document.removeEventListener("keydown", handleKeyDown)
         },
-        [onClose, invite_modal_open]
+        [onClose, invite_modal_open, member_to_remove, removing_member]
     )
 
     const sorted_members = useMemo(
@@ -222,6 +290,94 @@ export default function ChannelMembersModal({
         )
     }
 
+    async function handleConfirmRemoveMember() {
+        if (!member_to_remove?.member_id || !workspace_id) {
+            return
+        }
+
+        try {
+            setRemovingMember(true)
+            setRemoveError(null)
+            await removeMemberFromWorkspace(workspace_id, member_to_remove.member_id)
+            setMemberToRemove(null)
+            await reloadWorkspace()
+        }
+        catch (error) {
+            setRemoveError(error.message || "Error al expulsar al miembro")
+        }
+        finally {
+            setRemovingMember(false)
+        }
+    }
+
+    if (member_to_remove) {
+        return (
+            <div
+                className="delete-channel-overlay"
+                onMouseDown={
+                    event => {
+                        if (event.target === event.currentTarget && !removing_member) {
+                            setMemberToRemove(null)
+                            setRemoveError(null)
+                        }
+                    }
+                }
+            >
+                <div
+                    className="delete-channel-modal"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="remove-member-title"
+                >
+                    <span className="delete-channel-icon" aria-hidden="true">
+                        <UserMinusIcon size={22} />
+                    </span>
+
+                    <h2 id="remove-member-title" className="delete-channel-title">
+                        Expulsar miembro
+                    </h2>
+
+                    <p className="delete-channel-text">
+                        ¿Seguro que querés expulsar a <strong>{member_to_remove.nombre}</strong> de{" "}
+                        <strong>{workspace?.nombre || "este espacio de trabajo"}</strong>?
+                        Perderá acceso a todos los canales del espacio de trabajo.
+                    </p>
+
+                    {
+                        remove_error
+                        &&
+                        <div className="delete-channel-error" role="alert">
+                            {remove_error}
+                        </div>
+                    }
+
+                    <footer className="delete-channel-actions">
+                        <button
+                            type="button"
+                            className="delete-channel-button delete-channel-button--cancel"
+                            onClick={() => {
+                                setMemberToRemove(null)
+                                setRemoveError(null)
+                            }}
+                            disabled={removing_member}
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="button"
+                            className="delete-channel-button delete-channel-button--confirm"
+                            onClick={handleConfirmRemoveMember}
+                            disabled={removing_member}
+                        >
+                            {removing_member ? "Expulsando..." : "Expulsar"}
+                        </button>
+                    </footer>
+                </div>
+            </div>
+        )
+    }
+
     function handleMessageMember(member) {
         if (!member?.user_id) {
             return
@@ -231,8 +387,12 @@ export default function ChannelMembersModal({
         onClose()
     }
 
-    const formatted_created_at = channel.fecha_creacion
-        ? CREATED_DATE_FORMATTER.format(new Date(channel.fecha_creacion))
+    const resolved_channel = channel_detail && String(channel_detail._id) === String(channel._id)
+        ? channel_detail
+        : channel
+
+    const formatted_created_at = resolved_channel.fecha_creacion
+        ? CREATED_DATE_FORMATTER.format(new Date(resolved_channel.fecha_creacion))
         : null
 
     return (
@@ -256,7 +416,7 @@ export default function ChannelMembersModal({
                     <div className="channel-members-title-group">
                         <h2 id="channel-members-modal-title" className="channel-members-title">
                             <span className="channel-members-hash" aria-hidden="true">#</span>
-                            {channel.nombre}
+                            {resolved_channel.nombre}
                         </h2>
                     </div>
 
@@ -304,15 +464,15 @@ export default function ChannelMembersModal({
                         <div className="channel-members-about-card">
                             <div className="channel-members-about-row">
                                 <h3>Nombre del canal</h3>
-                                <p>#{channel.nombre}</p>
+                                <p>#{resolved_channel.nombre}</p>
                             </div>
 
                             <div className="channel-members-about-row">
                                 <h3>Descripción</h3>
                                 <p>
                                     {
-                                        channel.descripcion?.trim()
-                                            ? channel.descripcion
+                                        resolved_channel.descripcion?.trim()
+                                            ? resolved_channel.descripcion
                                             : "Este canal todavía no tiene una descripción."
                                     }
                                 </p>
@@ -463,6 +623,10 @@ export default function ChannelMembersModal({
                                             )
                                             const is_privileged = member.member_rol === "owner"
                                                 || member.member_rol === "admin"
+                                            const can_remove_member = can_add_people
+                                                && !is_self
+                                                && member.member_rol !== "owner"
+                                                && Boolean(member.member_id)
 
                                             return (
                                                 <li
@@ -509,15 +673,35 @@ export default function ChannelMembersModal({
                                                         }
                                                     </div>
 
-                                                    <button
-                                                        type="button"
-                                                        className="channel-members-dm-btn"
-                                                        onClick={() => handleMessageMember(member)}
-                                                        title={`Enviar mensaje directo a ${member.nombre}`}
-                                                    >
-                                                        <MessageIcon />
-                                                        <span>Mensaje</span>
-                                                    </button>
+                                                    <div className="channel-members-item-actions">
+                                                        <button
+                                                            type="button"
+                                                            className="channel-members-dm-btn"
+                                                            onClick={() => handleMessageMember(member)}
+                                                            title={`Enviar mensaje directo a ${member.nombre}`}
+                                                        >
+                                                            <MessageIcon />
+                                                            <span>Mensaje</span>
+                                                        </button>
+
+                                                        {
+                                                            can_remove_member
+                                                            &&
+                                                            <button
+                                                                type="button"
+                                                                className="channel-members-remove-btn"
+                                                                onClick={() => {
+                                                                    setRemoveError(null)
+                                                                    setMemberToRemove(member)
+                                                                }}
+                                                                title={`Expulsar a ${member.nombre} del espacio de trabajo`}
+                                                                aria-label={`Expulsar a ${member.nombre}`}
+                                                            >
+                                                                <UserMinusIcon />
+                                                                <span>Expulsar</span>
+                                                            </button>
+                                                        }
+                                                    </div>
                                                 </li>
                                             )
                                         })

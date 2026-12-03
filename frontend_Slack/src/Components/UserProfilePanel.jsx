@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react"
+import { useNavigate } from "react-router"
 import { useWorkspace } from "../context/WorkspaceContext"
+import { getUserById } from "../services/userService"
 import { getAvatarColor, getInitial } from "../utils/avatar"
+import { clearAuthToken } from "../utils/authToken"
+import DeleteAccountModal from "./DeleteAccountModal"
 import "./UserProfilePanel.css"
 
 const ROLE_LABELS = {
@@ -58,6 +62,18 @@ function CalendarIcon() {
     )
 }
 
+function TrashIcon() {
+    return (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            <path d="M10 11v6" />
+            <path d="M14 11v6" />
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+        </svg>
+    )
+}
+
 function formatLocalTime(date) {
     return new Intl.DateTimeFormat(undefined, {
         hour: "2-digit",
@@ -100,13 +116,49 @@ Muestra:
     - Estado de disponibilidad (Disponible / Ausente) con boton para cambiarlo
     - Hora local real del usuario actualizada en vivo cada segundo
     - Informacion de contacto (email, workspace y fecha de ingreso)
+    - Opcion para eliminar la cuenta del usuario autenticado
 */
 export default function UserProfilePanel({ is_available, onToggleAvailability, onClose }) {
 
+    const navigate = useNavigate()
     const { current_user, current_membership, current_role, workspace } = useWorkspace()
 
     //Reloj en vivo actualizado cada segundo para mostrar la hora real local
     const [current_time, setCurrentTime] = useState(() => new Date())
+    const [user_profile, setUserProfile] = useState(null)
+    const [delete_modal_open, setDeleteModalOpen] = useState(false)
+
+    //Trae el detalle actualizado del usuario desde GET /api/users/:user_id
+    useEffect(
+        () => {
+            if (!current_user?.id) {
+                setUserProfile(null)
+                return
+            }
+
+            let cancelled = false
+
+            async function loadUserProfile() {
+                try {
+                    const response = await getUserById(current_user.id)
+
+                    if (!cancelled) {
+                        setUserProfile(response?.data?.user ?? null)
+                    }
+                }
+                catch {
+                    //Si falla la consulta mantenemos los datos locales del token/membresia
+                }
+            }
+
+            loadUserProfile()
+
+            return () => {
+                cancelled = true
+            }
+        },
+        [current_user?.id]
+    )
 
     useEffect(
         () => {
@@ -122,9 +174,13 @@ export default function UserProfilePanel({ is_available, onToggleAvailability, o
         []
     )
 
-    //Cerrar el panel con Escape
+    //Cerrar el panel con Escape (si no hay un modal abierto por encima)
     useEffect(
         () => {
+            if (delete_modal_open) {
+                return
+            }
+
             function handleKeyDown(event) {
                 if (event.key === "Escape") {
                     onClose()
@@ -135,21 +191,29 @@ export default function UserProfilePanel({ is_available, onToggleAvailability, o
 
             return () => document.removeEventListener("keydown", handleKeyDown)
         },
-        [onClose]
+        [onClose, delete_modal_open]
     )
 
-    const display_name = current_membership?.nombre || current_user?.name || "Usuario"
-    const display_email = current_membership?.email || current_user?.email || "Sin correo registrado"
-    const display_key = current_membership?.nombre || current_user?.name || current_user?.email
+    const display_name = user_profile?.nombre || current_membership?.nombre || current_user?.name || "Usuario"
+    const display_email = user_profile?.email || current_membership?.email || current_user?.email || "Sin correo registrado"
+    const display_key = user_profile?.nombre || current_membership?.nombre || current_user?.name || current_user?.email
     const avatar_color = getAvatarColor(display_key)
     const avatar_initial = getInitial(display_key)
 
     const role_label = ROLE_LABELS[current_role] || "Miembro"
-    const member_since = formatMemberSince(current_membership?.fecha_creacion)
+    const member_since = formatMemberSince(
+        current_membership?.fecha_creacion || user_profile?.fecha_creacion
+    )
     const timezone_label = getLocalTimezoneLabel()
     const formatted_time = formatLocalTime(current_time)
 
+    function handleAccountDeleted() {
+        clearAuthToken()
+        navigate("/login", { replace: true })
+    }
+
     return (
+        <>
         <aside className="user-profile-panel" aria-label="Perfil del usuario">
 
             <header className="user-profile-panel-header">
@@ -295,8 +359,42 @@ export default function UserProfilePanel({ is_available, onToggleAvailability, o
                     }
                 </section>
 
+                <div className="user-profile-panel-divider" />
+
+                <section className="user-profile-panel-section" aria-label="Cuenta">
+                    <h4 className="user-profile-panel-section-title">
+                        Cuenta
+                    </h4>
+
+                    <p className="user-profile-panel-danger-note">
+                        Al eliminar tu cuenta se borrarán tus membresías y los espacios de trabajo donde seas propietario.
+                    </p>
+
+                    <button
+                        type="button"
+                        className="user-profile-panel-danger-btn"
+                        onClick={() => setDeleteModalOpen(true)}
+                        disabled={!current_user?.id}
+                    >
+                        <TrashIcon />
+                        <span>Eliminar mi cuenta</span>
+                    </button>
+                </section>
+
             </div>
 
         </aside>
+
+        {
+            delete_modal_open && current_user?.id
+            &&
+            <DeleteAccountModal
+                user_id={current_user.id}
+                user_name={display_name}
+                onClose={() => setDeleteModalOpen(false)}
+                onDeleted={handleAccountDeleted}
+            />
+        }
+        </>
     )
 }

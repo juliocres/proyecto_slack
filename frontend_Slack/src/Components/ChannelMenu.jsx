@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { useChannel } from "../context/ChannelContext"
 import ChannelFormModal from "./ChannelFormModal"
 import DeleteChannelModal from "./DeleteChannelModal"
+import LeaveChannelModal from "./LeaveChannelModal"
 import "./ChannelMenu.css"
 
 function MoreIcon() {
@@ -23,6 +24,16 @@ function EditIcon() {
     )
 }
 
+function LeaveIcon() {
+    return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+    )
+}
+
 function TrashIcon() {
     return (
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -37,12 +48,10 @@ function TrashIcon() {
 
 /*
 Menu "..." del encabezado del canal.
-Se despliega con las acciones de administrar el canal:
-    - Editar canal (nombre y descripcion)
-    - Eliminar canal (con confirmacion)
-
-Solo se habilita para owners/admins del workspace, que son los roles que
-el backend acepta para PUT y DELETE de canales.
+Se despliega con las acciones del canal:
+    - Editar canal (solo owners/admins)
+    - Abandonar canal (cualquier miembro del workspace)
+    - Eliminar canal (solo owners/admins, con confirmacion)
 */
 export default function ChannelMenu({ can_manage }) {
 
@@ -50,6 +59,7 @@ export default function ChannelMenu({ can_manage }) {
 
     const [menu_open, setMenuOpen] = useState(false)
     const [edit_modal_open, setEditModalOpen] = useState(false)
+    const [leave_modal_open, setLeaveModalOpen] = useState(false)
     const [delete_modal_open, setDeleteModalOpen] = useState(false)
 
     const menu_ref = useRef(null)
@@ -101,6 +111,11 @@ export default function ChannelMenu({ can_manage }) {
         setEditModalOpen(true)
     }
 
+    function openLeaveModal() {
+        setMenuOpen(false)
+        setLeaveModalOpen(true)
+    }
+
     function openDeleteModal() {
         setMenuOpen(false)
         setDeleteModalOpen(true)
@@ -114,16 +129,11 @@ export default function ChannelMenu({ can_manage }) {
                 className={
                     `workspace-channel-icon-button${menu_open ? " channel-menu-trigger--open" : ""}`
                 }
-                title={
-                    can_manage
-                        ? "Más acciones"
-                        : "Solo owners y admins pueden administrar el canal"
-                }
+                title="Más acciones del canal"
                 aria-label="Más acciones"
                 aria-haspopup="menu"
                 aria-expanded={menu_open}
                 onClick={() => setMenuOpen(open => !open)}
-                disabled={!can_manage}
             >
                 <MoreIcon />
             </button>
@@ -131,29 +141,45 @@ export default function ChannelMenu({ can_manage }) {
             {
                 menu_open
                 &&
-                can_manage
-                &&
                 <div className="channel-menu-dropdown" role="menu">
+
+                    {
+                        can_manage
+                        &&
+                        <button
+                            type="button"
+                            className="channel-menu-item"
+                            role="menuitem"
+                            onClick={openEditModal}
+                        >
+                            <EditIcon />
+                            Editar canal
+                        </button>
+                    }
 
                     <button
                         type="button"
                         className="channel-menu-item"
                         role="menuitem"
-                        onClick={openEditModal}
+                        onClick={openLeaveModal}
                     >
-                        <EditIcon />
-                        Editar canal
+                        <LeaveIcon />
+                        Abandonar canal
                     </button>
 
-                    <button
-                        type="button"
-                        className="channel-menu-item channel-menu-item--danger"
-                        role="menuitem"
-                        onClick={openDeleteModal}
-                    >
-                        <TrashIcon />
-                        Eliminar canal
-                    </button>
+                    {
+                        can_manage
+                        &&
+                        <button
+                            type="button"
+                            className="channel-menu-item channel-menu-item--danger"
+                            role="menuitem"
+                            onClick={openDeleteModal}
+                        >
+                            <TrashIcon />
+                            Eliminar canal
+                        </button>
+                    }
 
                 </div>
             }
@@ -165,6 +191,16 @@ export default function ChannelMenu({ can_manage }) {
                     key={selected_channel._id}
                     channel={selected_channel}
                     onClose={() => setEditModalOpen(false)}
+                />
+            }
+
+            {
+                leave_modal_open
+                &&
+                <LeaveChannelModal
+                    key={selected_channel._id}
+                    channel={selected_channel}
+                    onClose={() => setLeaveModalOpen(false)}
                 />
             }
 

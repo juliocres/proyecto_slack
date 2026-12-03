@@ -15,22 +15,23 @@ Interfaz web responsiva (`2000px` a `320px`) inspirada en Slack, desarrollada co
 - **Inicio de sesión** (`/login`) guardando el JWT en `localStorage`.
 - **Recuperación y restablecimiento de contraseña** (`/forgot-password` y `/reset-password`).
 - **Protección de rutas privadas** (`AuthMiddleware`) con validación de expiración del token (`exp`) y redirección automática a `/login` al expirar o cerrar sesión.
+- **Eliminación de la propia cuenta** desde el panel de perfil (`UserProfilePanel` + `DeleteAccountModal`), borrando en cascada membresías y espacios de trabajo propios, limpiando el token y redirigiendo a `/login`.
 
 ### Gestión de espacios de trabajo (Workspaces)
 - **Listado y acceso** a los espacios de trabajo en `HomeScreen` (`/`).
 - **Creación** de nuevos workspaces (`/workspaces/new`).
 - **Selector estilo Slack + edición y eliminación** de workspaces desde el menú del rail izquierdo (`WorkspaceRailTeamMenu`) y desde el menú del encabezado del sidebar (`WorkspaceMenu`, accesible también en móvil `< 700px`).
-- **Invitación de miembros** por email con selección de rol (`user` o `admin`) para owners y admins (`InviteMemberModal`).
+- **Gestión de miembros:** invitación por email con selección de rol (`user` o `admin`, `InviteMemberModal`) y expulsión de miembros con confirmación (`ChannelMembersModal`) para owners y admins.
 
 ### Canales, mensajes y mensajes directos
-- **CRUD completo de canales:** listar, filtrar por búsqueda, ver detalle, crear, editar (`owner`/`admin`), eliminar (`owner`/`admin`) y abandonar canal.
-- **CRUD completo de mensajes de canal:** leer historial agrupado por fecha y autor, enviar mensajes, editar inline (autor) y eliminar con confirmación (autor o `owner`/`admin`).
-- **CRUD completo de mensajes directos (DM):** conversaciones 1 a 1 con cualquier miembro del workspace (enviar, editar y eliminar mensajes).
-- **Perfil de usuario:** menú de estado (`Disponible` / `Ausente`) y panel lateral de perfil con hora local en vivo.
+- **CRUD completo de canales:** listar, filtrar por búsqueda, consultar detalle actualizado (`GET /channels/:channel_id`) y miembros (`ChannelMembersModal`), crear, editar (`owner`/`admin`), eliminar (`owner`/`admin`) y abandonar canal (`ChannelMenu` + `LeaveChannelModal`) para cualquier miembro.
+- **CRUD completo de mensajes de canal:** leer historial agrupado por fecha y autor, enviar mensajes, editar inline (autor), eliminar con confirmación (autor o `owner`/`admin`) y botón **Actualizar chat** en la barra `.workspace-channel-tabs` para recargar mensajes nuevos sin parpadeo.
+- **CRUD completo de mensajes directos (DM):** conversaciones 1 a 1 con cualquier miembro del workspace (enviar, editar, eliminar y actualizar mensajes).
+- **Perfil de usuario:** menú de estado (`Disponible` / `Ausente`), panel lateral de perfil con datos actualizados desde la API (`GET /api/users/:user_id`), hora local en vivo y acceso a eliminación de cuenta.
 
 ### Diseño responsive (2000px a 320px)
 - En escritorio (`>= 700px`): layout de tres columnas estilo Slack (rail izquierdo + sidebar de canales/miembros + área de chat de ancho completo).
-- En móvil (`< 700px` hasta `320px`): navegación alternada entre sidebar y chat con botón de volver, hero compacto en canales/DM, y `HomeScreen` sin desborde horizontal.
+- En móvil (`< 700px` hasta `320px`): el rail izquierdo (`.workspace-rail`) permanece siempre visible, navegación alternada entre sidebar y chat con botón de volver, menús desplegables, modales y panel de perfil escalados progresivamente hasta `320px`, y `HomeScreen` sin desborde horizontal.
 
 ---
 
@@ -39,12 +40,12 @@ Interfaz web responsiva (`2000px` a `320px`) inspirada en Slack, desarrollada co
 ```text
 frontend_Slack/
 ├── src/
-│   ├── Components/       UI modular (modales CRUD, menús, listas, mensajes, formularios)
+│   ├── Components/       UI modular (modales CRUD, menús, listas, mensajes, perfil, formularios)
 │   ├── Middlewares/      AuthMiddleware (protección de rutas privadas + expiración JWT)
 │   ├── context/          WorkspaceContext, ChannelContext, MessageContext, DirectMessageContext
 │   ├── hooks/            useForm, useRequest, useWorkspaceList
 │   ├── screens/          HomeScreen, WorkspaceScreen, WorkspaceNewScreen y pantallas de Auth
-│   ├── services/         authService, workspaceService, channelService, directMessageService
+│   ├── services/         authService, userService, workspaceService, channelService, directMessageService
 │   ├── utils/            authToken, avatar
 │   ├── App.jsx           Definición de rutas
 │   ├── globals.css       Variables CSS y estilos base

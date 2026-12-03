@@ -157,3 +157,26 @@ export async function deleteWorkspace(workspace_id){
     }
     return response_body
 }
+
+/*
+Expulsar a un miembro del espacio de trabajo (no borra al usuario):
+DELETE /api/workspaces/:workspace_id/members/:member_id
+Requiere rol owner o admin. No se puede eliminar al owner.
+*/
+export async function removeMemberFromWorkspace(workspace_id, member_id){
+    const auth_token = localStorage.getItem('auth_token')
+    const response_http = await fetch(
+            API_URL + `/api/workspaces/${workspace_id}/members/${member_id}`,
+            {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `bearer ${auth_token}`
+                }
+            }
+        )
+    const response_body = await response_http.json()
+    if(!response_body.ok){
+        throw new Error(response_body.message)
+    }
+    return response_body
+}

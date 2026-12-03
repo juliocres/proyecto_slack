@@ -127,6 +127,26 @@ function SendIcon() {
     )
 }
 
+function RefreshIcon() {
+    return (
+        <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            <polyline points="23 4 23 10 17 10" />
+            <polyline points="1 20 1 14 7 14" />
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+        </svg>
+    )
+}
+
 /* --- Barra fina izquierda --- */
 
 function WorkspaceRail({ is_available, onOpenProfile, onSelectConversation }) {
@@ -386,11 +406,48 @@ function ChannelHeader({ onBackToSidebar }) {
 }
 
 function ChannelTabs() {
+    const { selected_channel } = useChannel()
+    const {
+        messages_loading,
+        messages_refreshing,
+        refreshMessages
+    } = useMessages()
+    const {
+        selected_dm_member,
+        dm_loading,
+        dm_refreshing,
+        refreshDirectMessages
+    } = useDirectMessages()
+
+    const is_dm_mode = Boolean(selected_dm_member)
+    const has_active_chat = is_dm_mode || Boolean(selected_channel)
+    const is_loading = is_dm_mode ? dm_loading : messages_loading
+    const is_refreshing = is_dm_mode ? dm_refreshing : messages_refreshing
+    const handleRefresh = is_dm_mode ? refreshDirectMessages : refreshMessages
+
     return (
         <div className="workspace-channel-tabs">
             <span className="workspace-channel-tab workspace-channel-tab--active">
                 Mensajes
             </span>
+
+            {
+                has_active_chat
+                &&
+                <button
+                    type="button"
+                    className={`workspace-channel-refresh-btn${is_refreshing ? " workspace-channel-refresh-btn--spinning" : ""}`}
+                    onClick={handleRefresh}
+                    disabled={is_loading || is_refreshing}
+                    title={is_dm_mode ? "Actualizar mensajes directos" : "Actualizar mensajes del canal"}
+                    aria-label="Actualizar chat"
+                >
+                    <RefreshIcon />
+                    <span className="workspace-channel-refresh-label">
+                        {is_refreshing ? "Actualizando..." : "Actualizar chat"}
+                    </span>
+                </button>
+            }
         </div>
     )
 }

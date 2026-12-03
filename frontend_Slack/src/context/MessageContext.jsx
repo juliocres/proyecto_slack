@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react"
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react"
 import {
     getChannelMessages as getChannelMessagesRequest,
     sendChannelMessage as sendChannelMessageRequest,
@@ -31,6 +31,7 @@ export function MessageProvider({ children }) {
     const [loaded_channel_id, setLoadedChannelId] = useState(null)
 
     const [loading, setLoading] = useState(false)
+    const [refreshing, setRefreshing] = useState(false)
     const [error, setError] = useState(null)
 
     //Estado del envio de un mensaje (POST /channels/:id/messages)
@@ -39,6 +40,11 @@ export function MessageProvider({ children }) {
 
     //Cambiar este contador vuelve a disparar el useEffect de carga
     const [reload_counter, setReloadCounter] = useState(0)
+
+    const active_channel_key_ref = useRef(null)
+    active_channel_key_ref.current = workspace_id && selected_channel_id
+        ? `${workspace_id}:${selected_channel_id}`
+        : null
 
     const messages = useMemo(
         () => (
@@ -51,6 +57,8 @@ export function MessageProvider({ children }) {
 
     useEffect(
         () => {
+            setRefreshing(false)
+
             if (!workspace_id || !selected_channel_id) {
                 setMessagesState([])
                 setLoadedChannelId(null)
@@ -112,6 +120,51 @@ export function MessageProvider({ children }) {
 
     function reloadMessages() {
         setReloadCounter(counter => counter + 1)
+    }
+
+    /*
+    Actualiza el historial del canal actual sin borrar los mensajes en pantalla.
+    */
+    async function refreshMessages() {
+        if (!workspace_id || !selected_channel_id || loading || refreshing) {
+            return
+        }
+
+        const request_key = `${workspace_id}:${selected_channel_id}`
+        const target_channel_id = selected_channel_id
+
+        setRefreshing(true)
+        setError(null)
+
+        try {
+            const response = await getChannelMessagesRequest(
+                workspace_id,
+                target_channel_id
+            )
+
+            if (active_channel_key_ref.current !== request_key) {
+                return
+            }
+
+            const message_list = response?.data?.messages
+
+            setLoadedChannelId(target_channel_id)
+            setMessagesState(
+                Array.isArray(message_list) ? message_list : []
+            )
+        }
+        catch (request_error) {
+            if (active_channel_key_ref.current !== request_key) {
+                return
+            }
+
+            setError(request_error.message)
+        }
+        finally {
+            if (active_channel_key_ref.current === request_key) {
+                setRefreshing(false)
+            }
+        }
     }
 
     function clearSendMessageError() {
@@ -225,8 +278,10 @@ export function MessageProvider({ children }) {
     const value = {
         messages,
         messages_loading: loading,
+        messages_refreshing: refreshing,
         messages_error: error,
         reloadMessages,
+        refreshMessages,
         sendMessage,
         sending_message: sending,
         send_message_error: send_error,
