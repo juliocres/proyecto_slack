@@ -56,6 +56,44 @@
   padding-right: 74px;
 }
 
+.form-input--with-toggle {
+  padding-right: 46px;
+}
+
+.form-input--with-toggle::-ms-reveal,
+.form-input--with-toggle::-ms-clear {
+  display: none;
+}
+
+.form-password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.form-password-toggle:hover {
+  background-color: #f4ecf7;
+  color: var(--color-primary);
+}
+
+.form-password-toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
 .form-textarea--with-counter {
   padding-bottom: 30px;
 }

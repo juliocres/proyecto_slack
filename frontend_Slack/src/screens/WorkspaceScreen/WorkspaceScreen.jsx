@@ -5,6 +5,7 @@ import { useChannel } from "../../context/ChannelContext"
 import { useMessages } from "../../context/MessageContext"
 import { useDirectMessages } from "../../context/DirectMessageContext"
 import { getAvatarColor, getInitial } from "../../utils/avatar"
+import { getChannelMembers } from "../../utils/channelMembers"
 import WorkspaceSidebar from "../../Components/WorkspaceSidebar"
 import WorkspaceRailTeamMenu from "../../Components/WorkspaceRailTeamMenu"
 import ChannelMenu from "../../Components/ChannelMenu"
@@ -309,6 +310,9 @@ function ChannelHeader({ onBackToSidebar }) {
     }
 
     const channel_name = selected_channel?.nombre || "canal"
+    const channel_members = selected_channel
+        ? getChannelMembers(selected_channel, members)
+        : members
 
     //Solo owners/admins pueden editar o eliminar canales (mismo criterio que el backend)
     const can_manage_channel = current_role === "owner" || current_role === "admin"
@@ -356,12 +360,12 @@ function ChannelHeader({ onBackToSidebar }) {
                     className="workspace-channel-members-button"
                     onClick={() => setMembersModalOpen(true)}
                     disabled={!selected_channel}
-                    title={`Ver los ${members.length} miembros de #${channel_name}`}
-                    aria-label={`Ver los ${members.length} miembros de #${channel_name}`}
+                    title={`Ver los ${channel_members.length} miembros de #${channel_name}`}
+                    aria-label={`Ver los ${channel_members.length} miembros de #${channel_name}`}
                 >
                     <span className="workspace-channel-members" aria-hidden="true">
                         {
-                            members.slice(0, 3).map(
+                            channel_members.slice(0, 3).map(
                                 member => (
                                     <span
                                         key={member.member_id}
@@ -376,7 +380,7 @@ function ChannelHeader({ onBackToSidebar }) {
                     </span>
 
                     <span className="workspace-channel-member-count">
-                        {members.length}
+                        {channel_members.length}
                     </span>
                 </button>
 

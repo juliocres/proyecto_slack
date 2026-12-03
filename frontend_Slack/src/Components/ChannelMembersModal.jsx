@@ -4,7 +4,8 @@ import { useDirectMessages } from "../context/DirectMessageContext"
 import { getChannelById } from "../services/channelService"
 import { removeMemberFromWorkspace } from "../services/workspaceService"
 import { getAvatarColor, getInitial } from "../utils/avatar"
-import InviteMemberModal from "./InviteMemberModal"
+import { getChannelMembers } from "../utils/channelMembers"
+import AddChannelMemberModal from "./AddChannelMemberModal"
 import "./ChannelMembersModal.css"
 import "./DeleteChannelModal.css"
 
@@ -234,9 +235,23 @@ export default function ChannelMembersModal({
         [onClose, invite_modal_open, member_to_remove, removing_member]
     )
 
+    const resolved_channel = useMemo(
+        () => (
+            channel_detail && channel && String(channel_detail._id) === String(channel._id)
+                ? { ...channel_detail, ...channel }
+                : channel
+        ),
+        [channel_detail, channel]
+    )
+
+    const channel_members = useMemo(
+        () => getChannelMembers(resolved_channel, members),
+        [resolved_channel, members]
+    )
+
     const sorted_members = useMemo(
         () => {
-            return [...members].sort((member_a, member_b) => {
+            return [...channel_members].sort((member_a, member_b) => {
                 const role_a = ROLE_ORDER[member_a.member_rol] ?? 99
                 const role_b = ROLE_ORDER[member_b.member_rol] ?? 99
 
@@ -250,7 +265,7 @@ export default function ChannelMembersModal({
                 )
             })
         },
-        [members]
+        [channel_members]
     )
 
     const normalized_query = normalizeSearchText(search_query)
@@ -283,8 +298,8 @@ export default function ChannelMembersModal({
 
     if (invite_modal_open) {
         return (
-            <InviteMemberModal
-                channel_name={channel.nombre}
+            <AddChannelMemberModal
+                channel={resolved_channel}
                 onClose={() => setInviteModalOpen(false)}
             />
         )
@@ -387,10 +402,6 @@ export default function ChannelMembersModal({
         onClose()
     }
 
-    const resolved_channel = channel_detail && String(channel_detail._id) === String(channel._id)
-        ? channel_detail
-        : channel
-
     const formatted_created_at = resolved_channel.fecha_creacion
         ? CREATED_DATE_FORMATTER.format(new Date(resolved_channel.fecha_creacion))
         : null
@@ -453,7 +464,7 @@ export default function ChannelMembersModal({
                         onClick={() => setActiveTab("members")}
                     >
                         <span>Miembros</span>
-                        <span className="channel-members-tab-count">{members.length}</span>
+                        <span className="channel-members-tab-count">{channel_members.length}</span>
                     </button>
                 </div>
 
@@ -535,23 +546,19 @@ export default function ChannelMembersModal({
 
                         <div className="channel-members-scroll">
 
-                            {
-                                can_add_people
-                                &&
-                                <button
-                                    type="button"
-                                    className="channel-members-add-row"
-                                    onClick={() => setInviteModalOpen(true)}
-                                >
-                                    <span className="channel-members-add-icon" aria-hidden="true">
-                                        <UserPlusIcon />
-                                    </span>
-                                    <span className="channel-members-add-text">
-                                        <strong>Agregar personas</strong>
-                                        <span>Invitá a alguien por correo electrónico a #{channel.nombre}</span>
-                                    </span>
-                                </button>
-                            }
+                            <button
+                                type="button"
+                                className="channel-members-add-row"
+                                onClick={() => setInviteModalOpen(true)}
+                            >
+                                <span className="channel-members-add-icon" aria-hidden="true">
+                                    <UserPlusIcon />
+                                </span>
+                                <span className="channel-members-add-text">
+                                    <strong>Agregar personas</strong>
+                                    <span>Elegí miembros del espacio de trabajo para sumar a #{resolved_channel.nombre}</span>
+                                </span>
+                            </button>
 
                             {
                                 members_loading && members.length === 0
@@ -583,7 +590,7 @@ export default function ChannelMembersModal({
                             }
 
                             {
-                                !members_loading && members.length > 0 && filtered_members.length === 0
+                                !members_loading && channel_members.length > 0 && filtered_members.length === 0
                                 &&
                                 <div className="channel-members-state">
                                     <p className="channel-members-state-title">
@@ -592,18 +599,14 @@ export default function ChannelMembersModal({
                                     <p className="channel-members-state-text">
                                         Probá buscando por otro nombre, correo electrónico o rol.
                                     </p>
-                                    {
-                                        can_add_people
-                                        &&
-                                        <button
-                                            type="button"
-                                            className="channel-members-empty-add"
-                                            onClick={() => setInviteModalOpen(true)}
-                                        >
-                                            <UserPlusIcon />
-                                            <span>Agregar personas</span>
-                                        </button>
-                                    }
+                                    <button
+                                        type="button"
+                                        className="channel-members-empty-add"
+                                        onClick={() => setInviteModalOpen(true)}
+                                    >
+                                        <UserPlusIcon />
+                                        <span>Agregar personas</span>
+                                    </button>
                                 </div>
                             }
 

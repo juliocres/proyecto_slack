@@ -399,6 +399,22 @@
           }
         },
         {
+          "name": "Add Workspace Member to Channel",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{user_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/channels/{{channel_id}}/members",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "channels", "{{channel_id}}", "members"]
+            }
+          }
+        },
+        {
           "name": "Leave Channel",
           "request": {
             "method": "POST",

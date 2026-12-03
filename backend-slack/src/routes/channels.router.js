@@ -4,9 +4,18 @@ import workspaceMiddleware from '../middlewares/workspace.middleware.js'
 import {
     validateObjectIdParams,
     validateChannelInput,
+    validateAddChannelMemberInput,
     validateMessageInput
 } from '../middlewares/validation.middleware.js'
-import { getChannelsByWorkspace, getChannelById, createChannel, updateChannel, deleteChannel, leaveChannel } from '../controllers/channel.controller.js'
+import {
+    getChannelsByWorkspace,
+    getChannelById,
+    createChannel,
+    updateChannel,
+    deleteChannel,
+    leaveChannel,
+    addChannelMember
+} from '../controllers/channel.controller.js'
 import {
     getChannelMessages,
     createChannelMessage,
@@ -572,6 +581,61 @@ channel_router.post(
     validateObjectIdParams('workspace_id', 'channel_id'),
     workspaceMiddleware([]),
     leaveChannel
+)
+
+/*
+(Todos los miembros) POST /api/workspaces/:workspace_id/channels/:channel_id/members
+body: { user_id }
+Agrega un miembro existente del espacio de trabajo al canal.
+*/
+/**
+ * @openapi
+ * /api/workspaces/{workspace_id}/channels/{channel_id}/members:
+ *   post:
+ *     tags:
+ *       - Channels
+ *     summary: Agregar un miembro del workspace a un canal
+ *     description: |
+ *       Suma a un usuario que ya pertenece al espacio de trabajo dentro de
+ *       este canal (y lo quita de `usuarios_que_abandonaron` si antes habia salido).
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - $ref: '#/components/parameters/WorkspaceId'
+ *       - $ref: '#/components/parameters/ChannelId'
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - user_id
+ *             properties:
+ *               user_id:
+ *                 type: string
+ *                 example: 67f0c9a8b21d4e0012ab3456
+ *     responses:
+ *       '200':
+ *         description: Miembro agregado al canal correctamente.
+ *       '400':
+ *         $ref: '#/components/responses/BadRequest'
+ *       '401':
+ *         $ref: '#/components/responses/Unauthorized'
+ *       '403':
+ *         $ref: '#/components/responses/Forbidden'
+ *       '404':
+ *         $ref: '#/components/responses/NotFound'
+ *       '500':
+ *         $ref: '#/components/responses/InternalServerError'
+ */
+channel_router.post(
+    '/:channel_id/members',
+    authMiddleware,
+    validateObjectIdParams('workspace_id', 'channel_id'),
+    workspaceMiddleware([]),
+    validateAddChannelMemberInput,
+    addChannelMember
 )
 
 /*

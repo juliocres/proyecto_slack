@@ -4,7 +4,8 @@ import {
     createChannel as createChannelRequest,
     updateChannel as updateChannelRequest,
     deleteChannel as deleteChannelRequest,
-    leaveChannel as leaveChannelRequest
+    leaveChannel as leaveChannelRequest,
+    addMemberToChannel as addMemberToChannelRequest
 } from "../services/channelService"
 import { useWorkspace } from "./WorkspaceContext"
 
@@ -326,6 +327,38 @@ export function ChannelProvider({ children }) {
         }
     }
 
+    /*
+    Agrega un miembro existente del workspace al canal indicado y actualiza
+    el canal en memoria para reflejar los cambios al instante.
+    */
+    async function addMemberToChannel(channel_id, user_id) {
+        if (!workspace_id || !channel_id || !user_id) {
+            return null
+        }
+
+        const response = await addMemberToChannelRequest(
+            workspace_id,
+            channel_id,
+            user_id
+        )
+
+        const channel_updated = response?.data?.channel_updated ?? null
+
+        if (channel_updated) {
+            setChannelsState(
+                current_channels => current_channels.map(
+                    channel => (
+                        channel._id === channel_updated._id
+                            ? channel_updated
+                            : channel
+                    )
+                )
+            )
+        }
+
+        return channel_updated
+    }
+
     const value = {
         workspace_id,
         channels,
@@ -350,7 +383,8 @@ export function ChannelProvider({ children }) {
         leaveChannel,
         channel_leaving: leaving,
         channel_leave_error: leave_error,
-        clearLeaveError
+        clearLeaveError,
+        addMemberToChannel
     }
 
     return (

@@ -8,6 +8,7 @@ reglas de negocio y se comunican con los repositories para acceder a la DB.
 
 import channel_repository from "../repositories/channel.repository.js"
 import channelMessage_repository from "../repositories/channelMessage.repository.js"
+import member_repository from "../repositories/member.repository.js"
 import ServerError from "../utils/error.util.js"
 
 /*
@@ -24,9 +25,9 @@ export async function getChannelsByWorkspace(workspace_id, user_id = null){
 /*
 Crear un canal dentro de un espacio de trabajo:
     - evita nombres duplicados dentro del mismo workspace
-    - guarda el canal asociado al workspace
+    - guarda el canal asociado al workspace con el creador como miembro inicial
 */
-export async function createChannel(workspace_id, name, description = ''){
+export async function createChannel(workspace_id, name, description = '', creator_user_id = null){
 
     const channel_exists = await channel_repository.getByNameAndWorkspace(name, workspace_id)
 
@@ -37,7 +38,8 @@ export async function createChannel(workspace_id, name, description = ''){
     return await channel_repository.createChannel(
         name,
         description,
-        workspace_id
+        workspace_id,
+        creator_user_id
     )
 }
 
@@ -121,5 +123,44 @@ export async function leaveChannel(workspace_id, channel_id, user_id){
     return await channel_repository.addUserToLeftChannel(
         channel_found._id,
         user_id
+    )
+}
+
+/*
+Agregar a un miembro del workspace a un canal:
+    - valida que el canal exista y pertenezca al workspace
+    - valida que el usuario destino sea miembro del mismo workspace
+    - evita duplicados si ya forma parte del canal
+    - lo suma a miembros (si el canal usa lista explicita) y lo quita de usuarios_que_abandonaron
+*/
+export async function addMemberToChannel({ workspace_id, channel_id, user_id }){
+
+    const channel_found = await getChannelById(workspace_id, channel_id)
+
+    const target_membership = await member_repository.getMembershipByUserAndWorkspace(
+        user_id,
+        workspace_id
+    )
+
+    if(!target_membership){
+        throw new ServerError('El usuario no es miembro de este espacio de trabajo', 404)
+    }
+
+    const has_explicit_members = Array.isArray(channel_found.miembros)
+    const user_had_left = (channel_found.usuarios_que_abandonaron || []).some(
+        id => id.toString() === user_id.toString()
+    )
+    const already_in_members = has_explicit_members && channel_found.miembros.some(
+        id => id.toString() === user_id.toString()
+    )
+
+    if((!has_explicit_members && !user_had_left) || (already_in_members && !user_had_left)){
+        throw new ServerError('El usuario ya forma parte de este canal', 400)
+    }
+
+    return await channel_repository.addMemberToChannel(
+        channel_found._id,
+        user_id,
+        has_explicit_members
     )
 }

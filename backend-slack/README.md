@@ -18,7 +18,7 @@ API REST construida con **Node.js, Express 5 y MongoDB (Mongoose)** para una pla
 | **Usuarios** | Listado, detalle (protegidos con JWT y sin exponer `password`) y eliminación de la propia cuenta en cascada | ✅ Implementado |
 | **Workspaces** | CRUD completo (`GET`, `POST`, `PUT`, `DELETE`) y consulta de miembros | ✅ Implementado |
 | **Miembros** | Invitación por email con token firmado (7 días), aceptación por link y expulsión de miembros con control de roles (`owner`, `admin`, `user`) | ✅ Implementado |
-| **Canales** | CRUD completo dentro del workspace (`GET`, `POST`, `PUT`, `DELETE`) + abandonar canal (`POST .../leave`) | ✅ Implementado |
+| **Canales** | CRUD completo dentro del workspace (`GET`, `POST`, `PUT`, `DELETE`), agregar miembros del workspace al canal (`POST .../members`) y abandonar canal (`POST .../leave`) | ✅ Implementado |
 | **Mensajes de canal** | CRUD completo (`GET`, `POST`, `PUT`, `DELETE`) con marca de edición y permisos por autor/rol | ✅ Implementado |
 | **Mensajes directos** | CRUD completo (`GET`, `POST`, `PUT`, `DELETE`) entre miembros activos del mismo workspace | ✅ Implementado |
 | **Middlewares** | CORS, validación de inputs (`validation.middleware.js`), autenticación JWT (`auth.middleware.js`), permisos de workspace (`workspace.middleware.js`), logger con body cifrado (`requestLogger.middleware.js`) y manejo centralizado de errores (`error.middleware.js`) | ✅ Implementado |
@@ -146,7 +146,7 @@ Con el servidor levantado en local:
 
 ---
 
-## 6. Resumen de endpoints (32 rutas)
+## 6. Resumen de endpoints (33 rutas)
 
 | # | Método | Ruta | Acceso |
 | --- | --- | --- | --- |
@@ -173,14 +173,15 @@ Con el servidor levantado en local:
 | 21 | `GET` | `/api/workspaces/:workspace_id/channels/:channel_id` | Miembro |
 | 22 | `PUT` | `/api/workspaces/:workspace_id/channels/:channel_id` | Owner / Admin |
 | 23 | `DELETE` | `/api/workspaces/:workspace_id/channels/:channel_id` | Owner / Admin |
-| 24 | `POST` | `/api/workspaces/:workspace_id/channels/:channel_id/leave` | Miembro |
-| 25 | `GET` | `/api/workspaces/:workspace_id/channels/:channel_id/messages` | Miembro |
-| 26 | `POST` | `/api/workspaces/:workspace_id/channels/:channel_id/messages` | Miembro activo |
-| 27 | `PUT` | `/api/workspaces/:workspace_id/channels/:channel_id/messages/:message_id` | Autor |
-| 28 | `DELETE` | `/api/workspaces/:workspace_id/channels/:channel_id/messages/:message_id` | Autor / Owner / Admin |
-| 29 | `GET` | `/api/workspaces/:workspace_id/direct-messages/:user_id` | Miembro |
-| 30 | `POST` | `/api/workspaces/:workspace_id/direct-messages/:user_id` | Miembro activo |
-| 31 | `PUT` | `/api/workspaces/:workspace_id/direct-messages/:user_id/:message_id` | Remitente |
-| 32 | `DELETE` | `/api/workspaces/:workspace_id/direct-messages/:user_id/:message_id` | Remitente |
+| 24 | `POST` | `/api/workspaces/:workspace_id/channels/:channel_id/members` | Miembro |
+| 25 | `POST` | `/api/workspaces/:workspace_id/channels/:channel_id/leave` | Miembro |
+| 26 | `GET` | `/api/workspaces/:workspace_id/channels/:channel_id/messages` | Miembro |
+| 27 | `POST` | `/api/workspaces/:workspace_id/channels/:channel_id/messages` | Miembro activo |
+| 28 | `PUT` | `/api/workspaces/:workspace_id/channels/:channel_id/messages/:message_id` | Autor |
+| 29 | `DELETE` | `/api/workspaces/:workspace_id/channels/:channel_id/messages/:message_id` | Autor / Owner / Admin |
+| 30 | `GET` | `/api/workspaces/:workspace_id/direct-messages/:user_id` | Miembro |
+| 31 | `POST` | `/api/workspaces/:workspace_id/direct-messages/:user_id` | Miembro activo |
+| 32 | `PUT` | `/api/workspaces/:workspace_id/direct-messages/:user_id/:message_id` | Remitente |
+| 33 | `DELETE` | `/api/workspaces/:workspace_id/direct-messages/:user_id/:message_id` | Remitente |
 
 Para ver ejemplos completos de payloads y respuestas, importá [docs/Slack-API.postman_collection.json](./docs/Slack-API.postman_collection.json) en Postman o visitá `/api/docs`.

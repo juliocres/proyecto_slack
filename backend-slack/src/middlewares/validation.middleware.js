@@ -314,6 +314,22 @@ export function validateChannelInput(request, response, next) {
     next()
 }
 
+export function validateAddChannelMemberInput(request, response, next) {
+    const { user_id } = request.body ?? {}
+
+    if (typeof user_id !== 'string' || !user_id.trim()) {
+        throw new ServerError('El user_id es requerido', 400)
+    }
+
+    if (!mongoose.isValidObjectId(user_id.trim())) {
+        throw new ServerError("El campo 'user_id' tiene un formato invalido (id incorrecto)", 400)
+    }
+
+    request.body.user_id = user_id.trim()
+
+    next()
+}
+
 /* ============================================
    Validaciones de Mensajes (canales y mensajes directos)
    ============================================ */

@@ -4,7 +4,8 @@ import {
     createChannel as createChannelService,
     updateChannel as updateChannelService,
     deleteChannel as deleteChannelService,
-    leaveChannel as leaveChannelService
+    leaveChannel as leaveChannelService,
+    addMemberToChannel as addMemberToChannelService
 } from '../services/channel.services.js'
 
 /*
@@ -43,7 +44,12 @@ export async function createChannel(request, response) {
     const { workspace_id } = request.params
     const { name, description } = request.body
 
-    const channel_created = await createChannelService(workspace_id, name, description)
+    const channel_created = await createChannelService(
+        workspace_id,
+        name,
+        description,
+        request.user?.id
+    )
 
     return response.status(201).send({
         ok: true,
@@ -142,6 +148,32 @@ export async function leaveChannel(request, response) {
         status: 200,
         data: {
             channel_left: channel_left
+        }
+    })
+}
+
+/*
+(Todos los miembros) POST /api/workspaces/:workspace_id/channels/:channel_id/members
+body: { user_id }
+Agrega a un miembro existente del workspace al canal indicado.
+*/
+export async function addChannelMember(request, response) {
+
+    const { workspace_id, channel_id } = request.params
+    const { user_id } = request.body
+
+    const channel_updated = await addMemberToChannelService({
+        workspace_id,
+        channel_id,
+        user_id
+    })
+
+    return response.status(200).send({
+        ok: true,
+        message: "Miembro agregado al canal correctamente",
+        status: 200,
+        data: {
+            channel_updated: channel_updated
         }
     })
 }

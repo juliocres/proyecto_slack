@@ -1,14 +1,18 @@
 import Channel from "../models/channel.model.js"
 
 class ChannelRepository {
-    async createChannel(name, description, workspace_id) {
-        const result = await Channel.create(
-            {
-                nombre: name,
-                descripcion: description,
-                fk_id_espacio_trabajo: workspace_id
-            }
-        )
+    async createChannel(name, description, workspace_id, creator_user_id = null) {
+        const channel_data = {
+            nombre: name,
+            descripcion: description,
+            fk_id_espacio_trabajo: workspace_id
+        }
+
+        if (creator_user_id) {
+            channel_data.miembros = [creator_user_id]
+        }
+
+        const result = await Channel.create(channel_data)
         return result
     }
 
@@ -36,6 +40,10 @@ class ChannelRepository {
 
         if (user_id) {
             filter.usuarios_que_abandonaron = { $ne: user_id }
+            filter.$or = [
+                { miembros: { $exists: false } },
+                { miembros: user_id }
+            ]
         }
 
         const result = await Channel.find(filter)
@@ -47,8 +55,30 @@ class ChannelRepository {
             {
                 $addToSet: {
                     usuarios_que_abandonaron: user_id
+                },
+                $pull: {
+                    miembros: user_id
                 }
             },
+            { new: true }
+        )
+    }
+    async addMemberToChannel(channel_id, user_id, has_explicit_members = true) {
+        const update_query = {
+            $pull: {
+                usuarios_que_abandonaron: user_id
+            }
+        }
+
+        if (has_explicit_members) {
+            update_query.$addToSet = {
+                miembros: user_id
+            }
+        }
+
+        return await Channel.findByIdAndUpdate(
+            channel_id,
+            update_query,
             { new: true }
         )
     }

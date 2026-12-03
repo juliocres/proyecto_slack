@@ -3,10 +3,11 @@ import { useWorkspace } from "../context/WorkspaceContext"
 import { useChannel } from "../context/ChannelContext"
 import { useMessages } from "../context/MessageContext"
 import { getAvatarColor, getInitial } from "../utils/avatar"
+import { getChannelMembers } from "../utils/channelMembers"
 import MessageRow from "./MessageRow"
 import DeleteMessageModal from "./DeleteMessageModal"
 import ChannelMembersModal from "./ChannelMembersModal"
-import InviteMemberModal from "./InviteMemberModal"
+import AddChannelMemberModal from "./AddChannelMemberModal"
 import "./ChannelMessages.css"
 
 function UserPlusIcon() {
@@ -149,8 +150,9 @@ function ChannelMessages() {
 
     const channel_description = selected_channel.descripcion?.trim()
     const can_moderate_channel = current_role === "owner" || current_role === "admin"
-    const visible_members = members.slice(0, 5)
-    const extra_members_count = Math.max(0, members.length - visible_members.length)
+    const channel_members = getChannelMembers(selected_channel, members)
+    const visible_members = channel_members.slice(0, 5)
+    const extra_members_count = Math.max(0, channel_members.length - visible_members.length)
 
     return (
         <div className="channel-messages">
@@ -174,7 +176,7 @@ function ChannelMessages() {
                             type="button"
                             className="channel-welcome-members-trigger"
                             onClick={() => setMembersModalOpen(true)}
-                            aria-label={`Ver los ${members.length} miembros de #${selected_channel.nombre}`}
+                            aria-label={`Ver los ${channel_members.length} miembros de #${selected_channel.nombre}`}
                         >
                             <span className="channel-welcome-members-avatars" aria-hidden="true">
                                 {
@@ -197,22 +199,18 @@ function ChannelMessages() {
                                 }
                             </span>
                             <span className="channel-welcome-members-label">
-                                {members.length} {members.length === 1 ? "miembro" : "miembros"} en este canal
+                                {channel_members.length} {channel_members.length === 1 ? "miembro" : "miembros"} en este canal
                             </span>
                         </button>
 
-                        {
-                            can_moderate_channel
-                            &&
-                            <button
-                                type="button"
-                                className="channel-welcome-add-member-btn"
-                                onClick={() => setInviteModalOpen(true)}
-                            >
-                                <UserPlusIcon />
-                                <span>Agregar personas</span>
-                            </button>
-                        }
+                        <button
+                            type="button"
+                            className="channel-welcome-add-member-btn"
+                            onClick={() => setInviteModalOpen(true)}
+                        >
+                            <UserPlusIcon />
+                            <span>Agregar personas</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -357,8 +355,8 @@ function ChannelMessages() {
             {
                 invite_modal_open
                 &&
-                <InviteMemberModal
-                    channel_name={selected_channel.nombre}
+                <AddChannelMemberModal
+                    channel={selected_channel}
                     onClose={() => setInviteModalOpen(false)}
                 />
             }

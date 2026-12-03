@@ -1,0 +1,151 @@
+/* ============================================
+   AddChannelMemberModal: selector de miembros
+   del espacio de trabajo para agregar al canal
+   ============================================ */
+
+.add-channel-member-subtitle {
+  margin: 0;
+  padding: 0 22px 12px;
+  border-bottom: 1px solid #ece8ed;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.add-channel-member-subtitle strong {
+  color: var(--color-text);
+}
+
+.add-channel-member-alert {
+  margin: 0 22px 10px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.add-channel-member-alert--error {
+  border: 1px solid var(--color-error-border);
+  background-color: var(--color-error-bg);
+  color: var(--color-error-text);
+}
+
+.add-channel-member-alert--success {
+  border: 1px solid #b7e4cc;
+  background-color: #edf9f2;
+  color: #166534;
+}
+
+.add-channel-member-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-primary);
+  border-radius: 6px;
+  background-color: var(--color-primary);
+  color: var(--color-text-on-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.12s ease, opacity 0.12s ease;
+}
+
+.add-channel-member-btn:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+}
+
+.add-channel-member-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.add-channel-member-badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid #ccebd9;
+  border-radius: 999px;
+  background-color: #edf9f2;
+  color: #157347;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.add-channel-member-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 22px;
+  border-top: 1px solid #ece8ed;
+  background-color: #faf8fb;
+  color: var(--color-text-muted);
+  font-size: 12.5px;
+}
+
+.add-channel-member-invite-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.add-channel-member-invite-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+@media (max-width: 560px) {
+  .add-channel-member-subtitle {
+    padding: 0 14px 10px;
+    font-size: 12px;
+  }
+
+  .add-channel-member-alert {
+    margin: 0 14px 8px;
+    font-size: 12px;
+  }
+
+  .add-channel-member-btn {
+    padding: 5px 9px;
+    font-size: 11.5px;
+  }
+
+  .add-channel-member-badge {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+
+  .add-channel-member-footer {
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .add-channel-member-subtitle {
+    padding: 0 10px 8px;
+    font-size: 11.5px;
+  }
+
+  .add-channel-member-alert {
+    margin: 0 10px 8px;
+    font-size: 11.5px;
+  }
+
+  .add-channel-member-footer {
+    padding: 9px 10px;
+    font-size: 11.5px;
+  }
+}

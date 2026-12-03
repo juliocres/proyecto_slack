@@ -59,7 +59,7 @@ Implementa autenticación segura (hash con `bcrypt`, JWT Bearer con expiración 
 - **Usuario (`User`)**: credenciales hasheadas con `bcrypt`, estado de cuenta y verificación por email.
 - **Espacio de trabajo (`Workspace`)**: entidad principal con CRUD completo (`GET`, `POST`, `PUT`, `DELETE`).
 - **Membresía (`Member`)**: relaciona `User` ↔ `Workspace` con rol (`owner`, `admin`, `user`) e invitaciones por email con token firmado.
-- **Canal (`Channel`)**: relacionado a `Workspace` (`fk_id_espacio_trabajo`), con CRUD completo + opción de abandonar canal.
+- **Canal (`Channel`)**: relacionado a `Workspace` (`fk_id_espacio_trabajo`), con CRUD completo, gestión de miembros del canal (`miembros`, agregar miembros del workspace al canal) y opción de abandonar canal.
 - **Mensaje de canal (`ChannelMessage`)**: relacionado a `Channel` y `User` (`populate` de autor), con CRUD completo.
 - **Mensaje directo (`DirectMessage`)**: relacionado a `Workspace` y dos `User` (`remitente` / `destinatario`), con CRUD completo.
 
@@ -73,9 +73,9 @@ Implementa autenticación segura (hash con `bcrypt`, JWT Bearer con expiración 
 - **Protección de datos sensibles**: `/api/users` requiere JWT y excluye el campo `password` de todas las respuestas.
 
 ### Frontend responsivo (`2000px` a `320px`)
-- Pantallas de **registro, verificación de email, reenvío, login, forgot/reset password**.
+- Pantallas de **registro, verificación de email, aceptación de invitaciones (`/accept-invite`), reenvío, login y forgot/reset password** (con visor para mostrar/ocultar contraseñas).
 - **HomeScreen**: listado de espacios de trabajo, creación de workspaces y cierre de sesión.
-- **WorkspaceScreen**: diseño de 3 columnas en escritorio y navegación adaptada a móvil (`< 700px` hasta `320px`) manteniendo el rail izquierdo siempre visible y escalando menús desplegables, modales y el panel de perfil hasta `320px`. Incluye CRUD completo de workspaces (editar/eliminar/cambiar desde el rail y desde `WorkspaceMenu`), canales (crear, editar, eliminar y abandonar), miembros (invitación por email y expulsión), mensajes de canal y mensajes directos (con botón **Actualizar chat** en `.workspace-channel-tabs`), además de eliminación de la propia cuenta desde el panel de perfil.
+- **WorkspaceScreen**: diseño de 3 columnas en escritorio y navegación adaptada a móvil (`< 700px` hasta `320px`) manteniendo el rail izquierdo siempre visible y escalando menús desplegables, modales y el panel de perfil hasta `320px`. Incluye CRUD completo de workspaces (editar/eliminar/cambiar desde el rail y desde `WorkspaceMenu`), canales (crear, editar, eliminar, agregar miembros del workspace desde `AddChannelMemberModal` y abandonar), miembros (invitación por email y expulsión), mensajes de canal y mensajes directos (con botón **Actualizar chat** en `.workspace-channel-tabs`), además de eliminación de la propia cuenta desde el panel de perfil.
 
 ---
 

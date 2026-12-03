@@ -17,6 +17,15 @@ const channelSchema = new mongoose.Schema(
             required: true,
             ref: WORKSPACE_COLLECTION_NAME
         },
+        miembros: {
+            type: [
+                {
+                    type: mongoose.Schema.Types.ObjectId,
+                    ref: USER_COLLECTION_NAME
+                }
+            ],
+            default: undefined
+        },
         usuarios_que_abandonaron: {
             type: [
                 {
