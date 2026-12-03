@@ -1,5 +1,13 @@
 import express from 'express'
 import { login, register, verifyEmail, resendVerificationEmail, forgotPassword, resetPassword } from '../controllers/auth.controller.js'
+import {
+    validateRegisterInput,
+    validateLoginInput,
+    validateVerifyEmailInput,
+    validateResendVerificationInput,
+    validateForgotPasswordInput,
+    validateResetPasswordInput
+} from '../middlewares/validation.middleware.js'
 
 const auth_router = express.Router()
 
@@ -75,7 +83,7 @@ Validacion del email del usuario
  *       '500':
  *         $ref: '#/components/responses/InternalServerError'
  */
-auth_router.post('/register', register)
+auth_router.post('/register', validateRegisterInput, register)
 
 /*
 Cuando un usuario inicia sesion debemos crear de alguna forma la sesion
@@ -158,7 +166,7 @@ Cuando un usuario inicia sesion debemos crear de alguna forma la sesion
  *       '500':
  *         $ref: '#/components/responses/InternalServerError'
  */
-auth_router.post('/login', login)
+auth_router.post('/login', validateLoginInput, login)
 
 /**
  * @openapi
@@ -232,7 +240,7 @@ auth_router.post('/login', login)
  *       '500':
  *         $ref: '#/components/responses/InternalServerError'
  */
-auth_router.get('/verify-email',  verifyEmail)
+auth_router.get('/verify-email', validateVerifyEmailInput, verifyEmail)
 
 /*
 Reenvio del mail de verificacion con un token nuevo
@@ -278,7 +286,7 @@ Ej: GET /api/auth/verify-email/test@mail.com/resend
  *       '500':
  *         $ref: '#/components/responses/InternalServerError'
  */
-auth_router.get('/verify-email/:email/resend', resendVerificationEmail)
+auth_router.get('/verify-email/:email/resend', validateResendVerificationInput, resendVerificationEmail)
 
 /*
 Solicitud de restablecimiento de contraseña:
@@ -344,7 +352,7 @@ Envia un mail con un token (si el usuario existe) para poder restablecerla
  *       '500':
  *         $ref: '#/components/responses/InternalServerError'
  */
-auth_router.post('/forgot-password', forgotPassword)
+auth_router.post('/forgot-password', validateForgotPasswordInput, forgotPassword)
 
 /*
 Restablecimiento de contraseña:
@@ -463,6 +471,6 @@ Recibe el token (del mail), el email y la nueva password
  *       '500':
  *         $ref: '#/components/responses/InternalServerError'
  */
-auth_router.post('/reset-password', resetPassword)
+auth_router.post('/reset-password', validateResetPasswordInput, resetPassword)
 
 export default auth_router

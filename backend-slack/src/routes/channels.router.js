@@ -1,6 +1,11 @@
 import express from 'express'
 import authMiddleware from '../middlewares/auth.middleware.js'
 import workspaceMiddleware from '../middlewares/workspace.middleware.js'
+import {
+    validateObjectIdParams,
+    validateChannelInput,
+    validateMessageInput
+} from '../middlewares/validation.middleware.js'
 import { getChannelsByWorkspace, getChannelById, createChannel, updateChannel, deleteChannel, leaveChannel } from '../controllers/channel.controller.js'
 import {
     getChannelMessages,
@@ -92,6 +97,7 @@ Trae la lista de canales que pertenecen al espacio de trabajo.
 channel_router.get(
     '/',
     authMiddleware,
+    validateObjectIdParams('workspace_id'),
     workspaceMiddleware([]),
     getChannelsByWorkspace
 )
@@ -203,7 +209,9 @@ Crea un canal dentro del espacio de trabajo.
 channel_router.post(
     '/',
     authMiddleware,
+    validateObjectIdParams('workspace_id'),
     workspaceMiddleware([]),
+    validateChannelInput,
     createChannel
 )
 
@@ -296,6 +304,7 @@ Trae la informacion detallada de un canal en particular (nombre, descripcion, et
 channel_router.get(
     '/:channel_id',
     authMiddleware,
+    validateObjectIdParams('workspace_id', 'channel_id'),
     workspaceMiddleware([]),
     getChannelById
 )
@@ -425,7 +434,9 @@ Edita el nombre y la descripcion de un canal.
 channel_router.put(
     '/:channel_id',
     authMiddleware,
+    validateObjectIdParams('workspace_id', 'channel_id'),
     workspaceMiddleware(['owner', 'admin']),
+    validateChannelInput,
     updateChannel
 )
 
@@ -519,6 +530,7 @@ Elimina el canal y sus mensajes.
 channel_router.delete(
     '/:channel_id',
     authMiddleware,
+    validateObjectIdParams('workspace_id', 'channel_id'),
     workspaceMiddleware(['owner', 'admin']),
     deleteChannel
 )
@@ -557,6 +569,7 @@ Permite al usuario autenticado abandonar un canal sin eliminarlo del workspace.
 channel_router.post(
     '/:channel_id/leave',
     authMiddleware,
+    validateObjectIdParams('workspace_id', 'channel_id'),
     workspaceMiddleware([]),
     leaveChannel
 )
@@ -649,6 +662,7 @@ Trae el historial de mensajes de ese canal especifico.
 channel_router.get(
     '/:channel_id/messages',
     authMiddleware,
+    validateObjectIdParams('workspace_id', 'channel_id'),
     workspaceMiddleware([]),
     getChannelMessages
 )
@@ -766,7 +780,9 @@ Envia un mensaje en el canal en nombre del miembro autenticado del workspace.
 channel_router.post(
     '/:channel_id/messages',
     authMiddleware,
+    validateObjectIdParams('workspace_id', 'channel_id'),
     workspaceMiddleware([]),
+    validateMessageInput,
     createChannelMessage
 )
 
@@ -824,7 +840,9 @@ Edita el contenido de un mensaje del canal.
 channel_router.put(
     '/:channel_id/messages/:message_id',
     authMiddleware,
+    validateObjectIdParams('workspace_id', 'channel_id', 'message_id'),
     workspaceMiddleware([]),
+    validateMessageInput,
     updateChannelMessage
 )
 
@@ -869,6 +887,7 @@ Elimina un mensaje del canal.
 channel_router.delete(
     '/:channel_id/messages/:message_id',
     authMiddleware,
+    validateObjectIdParams('workspace_id', 'channel_id', 'message_id'),
     workspaceMiddleware([]),
     deleteChannelMessage
 )

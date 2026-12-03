@@ -1,14 +1,11 @@
 import React from "react"
 import { Outlet, Navigate } from "react-router"
-
+import { hasValidAuthToken } from "../utils/authToken"
 
 export default function AuthMiddleware() {
-    const auth_token = localStorage.getItem('auth_token')
-    
-    if(auth_token){
-        return <Outlet/>
+    if (hasValidAuthToken()) {
+        return <Outlet />
     }
-    else{
-        return <Navigate to="/login" />
-    }
+
+    return <Navigate to="/login" replace />
 }

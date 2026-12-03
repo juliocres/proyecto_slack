@@ -2,16 +2,14 @@
 SERVICES: capa de logica de negocio.
 
 Los services NO conocen HTTP (no reciben request/response): reciben datos
-planos, aplican las reglas de negocio (validaciones, verificaciones) y se
-comunican con los repositories para acceder a la DB.
+planos ya validados por validation.middleware.js, aplican las reglas de negocio
+y se comunican con los repositories para acceder a la DB.
 */
 
 import channelMessage_repository from "../repositories/channelMessage.repository.js"
 import member_repository from "../repositories/member.repository.js"
 import ServerError from "../utils/error.util.js"
 import { getChannelById } from "./channel.services.js"
-
-const MAX_MESSAGE_LENGTH = 2000
 
 /*
 Obtener el historial de mensajes de un canal:
@@ -30,23 +28,12 @@ export async function getChannelMessages(workspace_id, channel_id){
 
 /*
 Enviar un mensaje en un canal:
-    - valida que el contenido venga y no supere los 2000 caracteres
     - valida que el autor tenga una membresia activa (con invitacion aceptada)
       en el workspace del canal
     - valida que el canal exista y pertenezca al workspace
     - guarda el mensaje asociado al canal y al usuario autor
 */
 export async function createChannelMessage(workspace_id, channel_id, user_id, content){
-
-    if(typeof content !== 'string' || !content.trim()){
-        throw new ServerError('El contenido del mensaje es requerido', 400)
-    }
-
-    const message_content = content.trim()
-
-    if(message_content.length > MAX_MESSAGE_LENGTH){
-        throw new ServerError('El mensaje no puede superar los 2000 caracteres', 400)
-    }
 
     const membership = await member_repository.getMembershipByUserAndWorkspace(
         user_id,
@@ -64,7 +51,7 @@ export async function createChannelMessage(workspace_id, channel_id, user_id, co
     const channel_found = await getChannelById(workspace_id, channel_id)
 
     const message_created = await channelMessage_repository.create(
-        message_content,
+        content,
         channel_found._id,
         user_id
     )
@@ -74,26 +61,11 @@ export async function createChannelMessage(workspace_id, channel_id, user_id, co
 
 /*
 Editar un mensaje de un canal:
-    - valida que el contenido venga y no supere los 2000 caracteres
     - valida que el usuario sea miembro activo del workspace
     - valida que el canal pertenezca al workspace y que el mensaje pertenezca al canal
     - solo el autor del mensaje puede editarlo
 */
 export async function updateChannelMessage(workspace_id, channel_id, message_id, user_id, content){
-
-    if(!message_id){
-        throw new ServerError('El message_id es requerido', 400)
-    }
-
-    if(typeof content !== 'string' || !content.trim()){
-        throw new ServerError('El contenido del mensaje es requerido', 400)
-    }
-
-    const message_content = content.trim()
-
-    if(message_content.length > MAX_MESSAGE_LENGTH){
-        throw new ServerError('El mensaje no puede superar los 2000 caracteres', 400)
-    }
 
     const membership = await member_repository.getMembershipByUserAndWorkspace(
         user_id,
@@ -121,7 +93,7 @@ export async function updateChannelMessage(workspace_id, channel_id, message_id,
 
     const message_updated = await channelMessage_repository.updateById(
         message_found._id,
-        message_content
+        content
     )
 
     return message_updated
@@ -134,10 +106,6 @@ Eliminar un mensaje de un canal:
     - puede eliminarlo el autor del mensaje o un owner/admin del workspace
 */
 export async function deleteChannelMessage(workspace_id, channel_id, message_id, user_id){
-
-    if(!message_id){
-        throw new ServerError('El message_id es requerido', 400)
-    }
 
     const membership = await member_repository.getMembershipByUserAndWorkspace(
         user_id,

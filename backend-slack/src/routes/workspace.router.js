@@ -9,6 +9,11 @@ import {
 } from '../controllers/workspace.controller.js'
 import authMiddleware from '../middlewares/auth.middleware.js'
 import workspaceMiddleware from '../middlewares/workspace.middleware.js'
+import {
+    validateObjectIdParams,
+    validateCreateWorkspaceInput,
+    validateUpdateWorkspaceInput
+} from '../middlewares/validation.middleware.js'
 
 const workspace_router = express.Router()
 
@@ -125,7 +130,7 @@ workspace_router.get('/', authMiddleware, getAllWorkspaces)
  *       '500':
  *         $ref: '#/components/responses/InternalServerError'
  */
-workspace_router.post('/', authMiddleware, createWorkspace)
+workspace_router.post('/', authMiddleware, validateCreateWorkspaceInput, createWorkspace)
 
 /**
  * @openapi
@@ -201,6 +206,7 @@ workspace_router.post('/', authMiddleware, createWorkspace)
 workspace_router.get(
     '/:workspace_id',
     authMiddleware,
+    validateObjectIdParams('workspace_id'),
     workspaceMiddleware([]),
     getWorkspaceById
 )
@@ -279,6 +285,7 @@ workspace_router.get(
 workspace_router.get(
     '/:workspace_id/members',
     authMiddleware,
+    validateObjectIdParams('workspace_id'),
     workspaceMiddleware([]),
     getWorkspaceMembers
 )
@@ -366,6 +373,7 @@ workspace_router.get(
 workspace_router.delete(
     '/:workspace_id',
     authMiddleware,
+    validateObjectIdParams('workspace_id'),
     workspaceMiddleware(['owner']),
     deleteWorkspaceById
 )
@@ -478,7 +486,9 @@ workspace_router.delete(
 workspace_router.put(
     '/:workspace_id',
     authMiddleware,
+    validateObjectIdParams('workspace_id'),
     workspaceMiddleware(['owner', 'admin']),
+    validateUpdateWorkspaceInput,
     updateWorkspaceById
 )
 

@@ -2,20 +2,16 @@
 SERVICES: capa de logica de negocio.
 
 Los services NO conocen HTTP (no reciben request/response): reciben datos
-planos, aplican las reglas de negocio (validaciones, verificaciones) y se
-comunican con los repositories para acceder a la DB.
-
-Los controllers quedan como una capa delgada: extraen los datos del
-request, llaman al service correspondiente y arman la response HTTP.
+planos ya validados por validation.middleware.js, aplican las reglas de negocio
+y se comunican con los repositories para acceder a la DB.
 */
 
 import workspace_repository from "../repositories/workspace.repository.js"
 import member_repository from "../repositories/member.repository.js"
 import directMessage_repository from "../repositories/directMessage.repository.js"
-import ServerError from "../utils/error.util.js"
 
 /*
-GET ALL WORKSPACES (lógica del endpoint GET /api/workspaces)
+GET ALL WORKSPACES (logica del endpoint GET /api/workspaces)
 1. busca todas las membresias del usuario (sus espacios de trabajo y su rol en cada uno)
 2. para cada espacio de trabajo busca su lista de miembros (nombre y rol)
 */
@@ -37,16 +33,11 @@ export async function getAllWorkspacesByUserId(user_id) {
 }
 
 /*
-CREATE WORKSPACE (lógica del endpoint POST /api/workspaces)
-1. valida los datos
-2. crea el workspace
-3. crea la membresia 'owner' para el usuario que lo creo
+CREATE WORKSPACE (logica del endpoint POST /api/workspaces)
+1. crea el workspace
+2. crea la membresia 'owner' para el usuario que lo creo
 */
 export async function createWorkspaceWithOwner(name, description, user_id) {
-    if (!name) {
-        throw new ServerError("name es un campo requerido", 400)
-    }
-
     const workspace_created = await workspace_repository.createWorkspace(name, description)
 
     const owner_membership = await member_repository.create(
@@ -62,7 +53,7 @@ export async function createWorkspaceWithOwner(name, description, user_id) {
 }
 
 /*
-GET MEMBERS (lógica del endpoint GET /api/workspaces/:workspace_id/members)
+GET MEMBERS (logica del endpoint GET /api/workspaces/:workspace_id/members)
 trae la lista de miembros (membresias) asociadas a un espacio de trabajo
 */
 export async function getMembersByWorkspaceId(workspace_id) {
@@ -70,9 +61,10 @@ export async function getMembersByWorkspaceId(workspace_id) {
 }
 
 /*
-DELETE WORKSPACE (lógica del endpoint DELETE /api/workspaces/:workspace_id)
-1. elimina el workspace
-2. elimina todas las membresias asociadas a ese workspace
+DELETE WORKSPACE (logica del endpoint DELETE /api/workspaces/:workspace_id)
+1. elimina los mensajes directos del workspace
+2. elimina el workspace
+3. elimina todas las membresias asociadas a ese workspace
 */
 export async function deleteWorkspaceWithMemberships(workspace_id) {
     await directMessage_repository.deleteAllByWorkspaceId(workspace_id)
@@ -81,15 +73,10 @@ export async function deleteWorkspaceWithMemberships(workspace_id) {
 }
 
 /*
-UPDATE WORKSPACE (lógica del endpoint PUT /api/workspaces/:workspace_id)
-1. valida los datos
-2. actualiza nombre/descripcion del workspace
+UPDATE WORKSPACE (logica del endpoint PUT /api/workspaces/:workspace_id)
+actualiza nombre/descripcion del workspace
 */
 export async function updateWorkspace(workspace_id, name, description) {
-    if (!name || !description) {
-        throw new ServerError("name y description son campos requeridos", 400)
-    }
-
     return await workspace_repository.updateById(
         workspace_id,
         { nombre: name, description }

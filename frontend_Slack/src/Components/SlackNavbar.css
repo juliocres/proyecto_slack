@@ -84,3 +84,29 @@
     display: none;
   }
 }
+
+@media (max-width: 480px) {
+  .slack-navbar-inner {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .slack-navbar-logo {
+    gap: 6px;
+  }
+
+  .slack-navbar-wordmark {
+    font-size: 20px;
+  }
+
+  .slack-navbar-actions button {
+    padding: 7px 10px;
+    font-size: 11px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+
+  .slack-navbar-btn-outline {
+    gap: 6px;
+  }
+}

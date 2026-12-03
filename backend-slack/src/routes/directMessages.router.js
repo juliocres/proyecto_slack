@@ -2,6 +2,10 @@ import express from 'express'
 import authMiddleware from '../middlewares/auth.middleware.js'
 import workspaceMiddleware from '../middlewares/workspace.middleware.js'
 import {
+    validateObjectIdParams,
+    validateMessageInput
+} from '../middlewares/validation.middleware.js'
+import {
     getDirectMessages,
     createDirectMessage,
     updateDirectMessage,
@@ -83,6 +87,7 @@ Trae el historial de mensajes directos con un miembro del workspace.
 direct_message_router.get(
     '/:user_id',
     authMiddleware,
+    validateObjectIdParams('workspace_id', 'user_id'),
     workspaceMiddleware([]),
     getDirectMessages
 )
@@ -186,7 +191,9 @@ Envia un mensaje directo a un miembro del mismo espacio de trabajo.
 direct_message_router.post(
     '/:user_id',
     authMiddleware,
+    validateObjectIdParams('workspace_id', 'user_id'),
     workspaceMiddleware([]),
+    validateMessageInput,
     createDirectMessage
 )
 
@@ -244,7 +251,9 @@ Edita un mensaje directo enviado por el usuario autenticado.
 direct_message_router.put(
     '/:user_id/:message_id',
     authMiddleware,
+    validateObjectIdParams('workspace_id', 'user_id', 'message_id'),
     workspaceMiddleware([]),
+    validateMessageInput,
     updateDirectMessage
 )
 
@@ -289,6 +298,7 @@ Elimina un mensaje directo enviado por el usuario autenticado.
 direct_message_router.delete(
     '/:user_id/:message_id',
     authMiddleware,
+    validateObjectIdParams('workspace_id', 'user_id', 'message_id'),
     workspaceMiddleware([]),
     deleteDirectMessage
 )

@@ -4,7 +4,9 @@
    ============================================ */
 
 .home-screen {
+  width: 100%;
   min-height: 100vh;
+  overflow-x: clip;
   background-color: var(--color-bg);
 }
 
@@ -72,6 +74,12 @@
 .home-discover .home-section-label {
   color: var(--color-text);
   margin-bottom: 20px;
+}
+
+.home-workspaces,
+.home-aside,
+.promo-templates-info {
+  min-width: 0;
 }
 
 /* --- Tarjetas promocionales (columna derecha) --- */
@@ -255,7 +263,7 @@
   }
 
   .home-content {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     margin-top: -160px;
     gap: 32px;
   }
@@ -266,6 +274,70 @@
   }
 
   .discover-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .home-hero {
+    padding: 36px 14px 168px;
+    border-radius: 0 0 50% 50% / 0 0 48px 48px;
+  }
+
+  .home-hero-title {
+    font-size: 24px;
+  }
+
+  .home-hero-subtitle {
+    font-size: 14px;
+  }
+
+  .home-content {
+    margin-top: -136px;
+    padding: 0 12px;
+    gap: 20px;
+  }
+
+  .home-section-label {
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+
+  .promo-card {
+    padding: 16px;
+  }
+
+  .promo-card-templates {
+    gap: 12px;
+  }
+
+  .promo-illustration {
+    width: 52px;
+    height: 52px;
+    font-size: 24px;
+  }
+
+  .promo-button {
+    max-width: 100%;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  .home-discover {
+    margin: 36px auto 48px;
+    padding: 0 12px;
+  }
+
+  .discover-card {
+    padding: 16px;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .promo-card-templates {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 10px;
   }
 }

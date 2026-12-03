@@ -2,11 +2,8 @@
 SERVICES: capa de logica de negocio.
 
 Los services NO conocen HTTP (no reciben request/response): reciben datos
-planos, aplican las reglas de negocio (validaciones, verificaciones) y se
-comunican con los repositories para acceder a la DB.
-
-Los controllers quedan como una capa delgada: extraen los datos del
-request, llaman al service correspondiente y arman la response HTTP.
+planos ya validados por validation.middleware.js, aplican las reglas de negocio
+y se comunican con los repositories para acceder a la DB.
 */
 
 import user_repository from "../repositories/user.repository.js"
@@ -26,14 +23,9 @@ export async function getUsers(){
 
 /*
 Obtener un usuario por id:
-    - valida que el id venga
-    - busca el usuario, valida que exista
+    - busca el usuario y valida que exista
 */
 export async function getUserById(user_id){
-
-    if(!user_id){
-        throw new ServerError('El user_id es requerido', 400)
-    }
 
     const user_found = await user_repository.getById(user_id)
 
@@ -46,21 +38,16 @@ export async function getUserById(user_id){
 
 /*
 Eliminar un usuario (borrado ordenado para no dejar datos huerfanos):
-    1. valida que el user_id venga
-    2. valida que quien hace la peticion sea el mismo usuario
+    1. valida que quien hace la peticion sea el mismo usuario
        (no existe un rol global de admin en el modelo de usuarios)
-    3. valida que el usuario exista
-    4. borra las membresias de los workspaces donde el usuario es owner
+    2. valida que el usuario exista
+    3. borra las membresias de los workspaces donde el usuario es owner
        (esos workspaces se eliminan para todos sus integrantes)
-    5. borra los workspaces donde el usuario es owner
-    6. borra las membresias restantes del usuario (en workspaces de otros)
-    7. borra el usuario
+    4. borra los workspaces donde el usuario es owner
+    5. borra las membresias restantes del usuario (en workspaces de otros)
+    6. borra el usuario
 */
 export async function deleteUserById({ user_id, requester_id }){
-
-    if(!user_id){
-        throw new ServerError('El user_id es requerido', 400)
-    }
 
     if(!requester_id || requester_id.toString() !== user_id.toString()){
         throw new ServerError('Solo podes eliminar tu propia cuenta', 403)

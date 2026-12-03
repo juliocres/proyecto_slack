@@ -283,3 +283,61 @@
   background-color: var(--color-border);
   border-radius: 4px;
 }
+
+@media (max-width: 480px) {
+  .workspace-card-header {
+    padding: 12px 14px 0;
+  }
+
+  .workspace-card-body {
+    padding: 12px 14px;
+  }
+
+  .workspace-card-footer {
+    padding: 12px 14px;
+  }
+
+  .workspace-item {
+    gap: 10px;
+    padding: 10px 6px;
+  }
+
+  .workspace-icon-img {
+    width: 42px;
+    height: 42px;
+  }
+
+  .workspace-item-name {
+    font-size: 15px;
+  }
+
+  .workspace-item-meta {
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .workspace-item-enter {
+    visibility: visible;
+    opacity: 0.7;
+  }
+
+  .workspace-item-enter-label {
+    display: none;
+  }
+
+  .workspace-footer-link,
+  .workspace-footer-help {
+    font-size: 13px;
+  }
+
+  .workspace-empty {
+    padding: 20px 8px;
+  }
+
+  .workspace-create-button {
+    width: 100%;
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+}

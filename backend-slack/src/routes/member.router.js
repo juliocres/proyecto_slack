@@ -2,6 +2,11 @@ import express from 'express'
 import { inviteMember, acceptInvitation, deleteMember } from '../controllers/member.controller.js'
 import authMiddleware from '../middlewares/auth.middleware.js'
 import workspaceMiddleware from '../middlewares/workspace.middleware.js'
+import {
+    validateObjectIdParams,
+    validateInviteMemberInput,
+    validateAcceptInvitationInput
+} from '../middlewares/validation.middleware.js'
 
 //Este router se monta en main.js con:
 //app.use('/api/workspaces/:workspace_id/members', member_router)
@@ -173,7 +178,9 @@ link para aceptar la invitacion (el link tiene un token con expiracion).
 member_router.post(
     '/invite',
     authMiddleware,
+    validateObjectIdParams('workspace_id'),
     workspaceMiddleware(['owner', 'admin']),
+    validateInviteMemberInput,
     inviteMember
 )
 
@@ -248,6 +255,8 @@ marcar que el usuario la acepto.
  */
 member_router.get(
     '/accept-invite/:invitation_token',
+    validateObjectIdParams('workspace_id'),
+    validateAcceptInvitationInput,
     acceptInvitation
 )
 
@@ -356,6 +365,7 @@ Elimina la membresia (saca al miembro del espacio de trabajo).
 member_router.delete(
     '/:member_id',
     authMiddleware,
+    validateObjectIdParams('workspace_id', 'member_id'),
     workspaceMiddleware(['owner', 'admin']),
     deleteMember
 )

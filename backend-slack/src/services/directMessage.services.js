@@ -2,15 +2,13 @@
 SERVICES: capa de logica de negocio.
 
 Los services NO conocen HTTP (no reciben request/response): reciben datos
-planos, aplican las reglas de negocio (validaciones, verificaciones) y se
-comunican con los repositories para acceder a la DB.
+planos ya validados por validation.middleware.js, aplican las reglas de negocio
+y se comunican con los repositories para acceder a la DB.
 */
 
 import directMessage_repository from "../repositories/directMessage.repository.js"
 import member_repository from "../repositories/member.repository.js"
 import ServerError from "../utils/error.util.js"
-
-const MAX_MESSAGE_LENGTH = 2000
 
 /*
 Obtener el historial de mensajes directos entre el usuario autenticado y otro
@@ -19,10 +17,6 @@ miembro dentro de un espacio de trabajo:
     - trae la conversacion ordenada del mensaje mas viejo al mas nuevo
 */
 export async function getDirectMessages(workspace_id, current_user_id, target_user_id) {
-
-    if (!target_user_id) {
-        throw new ServerError('El user_id del destinatario es requerido', 400)
-    }
 
     const sender_membership = await member_repository.getMembershipByUserAndWorkspace(
         current_user_id,
@@ -53,26 +47,11 @@ export async function getDirectMessages(workspace_id, current_user_id, target_us
 
 /*
 Enviar un mensaje directo a un miembro del mismo espacio de trabajo:
-    - valida que el contenido venga y no supere los 2000 caracteres
     - valida que el remitente tenga una membresia activa en el workspace
     - valida que el destinatario pertenezca al workspace y este activo
     - guarda y devuelve el mensaje con remitente y destinatario populados
 */
 export async function createDirectMessage(workspace_id, current_user_id, target_user_id, content) {
-
-    if (!target_user_id) {
-        throw new ServerError('El user_id del destinatario es requerido', 400)
-    }
-
-    if (typeof content !== 'string' || !content.trim()) {
-        throw new ServerError('El contenido del mensaje es requerido', 400)
-    }
-
-    const message_content = content.trim()
-
-    if (message_content.length > MAX_MESSAGE_LENGTH) {
-        throw new ServerError('El mensaje no puede superar los 2000 caracteres', 400)
-    }
 
     const sender_membership = await member_repository.getMembershipByUserAndWorkspace(
         current_user_id,
@@ -101,7 +80,7 @@ export async function createDirectMessage(workspace_id, current_user_id, target_
     }
 
     const message_created = await directMessage_repository.create(
-        message_content,
+        content,
         workspace_id,
         current_user_id,
         target_user_id
@@ -133,30 +112,11 @@ function messageBelongsToConversation(message, workspace_id, user_a_id, user_b_i
 
 /*
 Editar un mensaje directo:
-    - valida el contenido (requerido, max 2000 caracteres)
     - valida que el usuario sea miembro activo del workspace
     - valida que el mensaje exista y pertenezca a esta conversacion del workspace
     - solo el remitente del mensaje puede editarlo
 */
 export async function updateDirectMessage(workspace_id, current_user_id, target_user_id, message_id, content) {
-
-    if (!target_user_id) {
-        throw new ServerError('El user_id del destinatario es requerido', 400)
-    }
-
-    if (!message_id) {
-        throw new ServerError('El message_id es requerido', 400)
-    }
-
-    if (typeof content !== 'string' || !content.trim()) {
-        throw new ServerError('El contenido del mensaje es requerido', 400)
-    }
-
-    const message_content = content.trim()
-
-    if (message_content.length > MAX_MESSAGE_LENGTH) {
-        throw new ServerError('El mensaje no puede superar los 2000 caracteres', 400)
-    }
 
     const sender_membership = await member_repository.getMembershipByUserAndWorkspace(
         current_user_id,
@@ -183,7 +143,7 @@ export async function updateDirectMessage(workspace_id, current_user_id, target_
 
     const message_updated = await directMessage_repository.updateById(
         message_found._id,
-        message_content
+        content
     )
 
     return message_updated
@@ -196,14 +156,6 @@ Eliminar un mensaje directo:
     - solo el remitente del mensaje puede eliminarlo
 */
 export async function deleteDirectMessage(workspace_id, current_user_id, target_user_id, message_id) {
-
-    if (!target_user_id) {
-        throw new ServerError('El user_id del destinatario es requerido', 400)
-    }
-
-    if (!message_id) {
-        throw new ServerError('El message_id es requerido', 400)
-    }
 
     const sender_membership = await member_repository.getMembershipByUserAndWorkspace(
         current_user_id,

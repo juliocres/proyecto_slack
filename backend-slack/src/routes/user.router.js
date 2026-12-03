@@ -1,6 +1,7 @@
 import express from 'express'
 import { getUserById, getUsers, deleteUser } from '../controllers/user.controller.js'
 import authMiddleware from '../middlewares/auth.middleware.js'
+import { validateObjectIdParams } from '../middlewares/validation.middleware.js'
 
 const user_router = express.Router()
 
@@ -81,6 +82,7 @@ user_router.get(
  */
 user_router.get(
     '/:user_id',
+    validateObjectIdParams('user_id'),
     getUserById
 )
 
@@ -135,6 +137,7 @@ user_router.get(
 user_router.delete(
     '/:user_id',
     authMiddleware,
+    validateObjectIdParams('user_id'),
     deleteUser
 )
 

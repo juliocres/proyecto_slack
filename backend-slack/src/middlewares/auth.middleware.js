@@ -27,15 +27,21 @@ function authMiddleware (request, response, next){
     }
     catch(error){
         //Si hubo algun fallo al verificar el token
-        if(
-            error instanceof jwt.JsonWebTokenError //Falla verificacion o esta mal escrito
-            || 
-            error instanceof jwt.NotBeforeError //Es un token del futuro
-            ||
-            error instanceof jwt.TokenExpiredError //Es un token expirado
-        ){
+        if (error instanceof jwt.TokenExpiredError) {
             return response.status(401).send({
-                ok:false,
+                ok: false,
+                status: 401,
+                message: 'Auth token has expired'
+            })
+        }
+
+        if (
+            error instanceof jwt.JsonWebTokenError //Falla verificacion o esta mal escrito
+            ||
+            error instanceof jwt.NotBeforeError //Es un token del futuro
+        ) {
+            return response.status(401).send({
+                ok: false,
                 status: 401,
                 message: 'Auth token is invalid!'
             })

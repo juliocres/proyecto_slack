@@ -33,3 +33,32 @@ export function getCurrentUser() {
 export function clearAuthToken() {
     localStorage.removeItem("auth_token")
 }
+
+export function isAuthTokenExpired() {
+    const user = getCurrentUser()
+
+    if (!user) {
+        return true
+    }
+
+    if (typeof user.exp !== "number") {
+        return false
+    }
+
+    return Date.now() >= user.exp * 1000
+}
+
+export function hasValidAuthToken() {
+    const auth_token = localStorage.getItem("auth_token")
+
+    if (!auth_token) {
+        return false
+    }
+
+    if (isAuthTokenExpired()) {
+        clearAuthToken()
+        return false
+    }
+
+    return true
+}
