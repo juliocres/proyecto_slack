@@ -68,6 +68,20 @@ app.get(
     }
 )
 
+//Ruta raiz de estado/bienvenida para verificar rapidamente que la API esta online
+app.get(
+    '/',
+    (request, response) => {
+        return response.status(200).json({
+            ok: true,
+            status: 200,
+            message: 'Slack API funcionando correctamente',
+            docs: '/api/docs',
+            openapi: '/api/docs.json'
+        })
+    }
+)
+
 app.use(async (req, res, next) => {
     try {
         await connectMongoDB()
