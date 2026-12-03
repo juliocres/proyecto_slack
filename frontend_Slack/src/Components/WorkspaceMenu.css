@@ -143,3 +143,78 @@
 .workspace-menu-item--danger:hover:not(:disabled) svg {
   color: var(--color-error-text);
 }
+
+@media (max-width: 768px) {
+  .workspace-menu-dropdown {
+    width: 260px;
+    padding: 6px 0;
+  }
+
+  .workspace-menu-header {
+    gap: 10px;
+    padding: 7px 14px 9px;
+  }
+
+  .workspace-menu-badge {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+  }
+
+  .workspace-menu-name {
+    font-size: 14px;
+  }
+
+  .workspace-menu-item {
+    gap: 9px;
+    padding: 7px 10px;
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .workspace-menu-dropdown {
+    width: 244px;
+    max-width: calc(100vw - 64px);
+    padding: 5px 0;
+    border-radius: 9px;
+  }
+
+  .workspace-menu-header {
+    gap: 9px;
+    padding: 6px 12px 8px;
+  }
+
+  .workspace-menu-badge {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+
+  .workspace-menu-name {
+    font-size: 13.5px;
+  }
+
+  .workspace-menu-meta {
+    font-size: 11px;
+  }
+
+  .workspace-menu-item {
+    gap: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
+
+@media (max-width: 360px) {
+  .workspace-menu-dropdown {
+    width: 224px;
+  }
+
+  .workspace-menu-item {
+    gap: 7px;
+    padding: 6px 8px;
+    font-size: 12.5px;
+  }
+}

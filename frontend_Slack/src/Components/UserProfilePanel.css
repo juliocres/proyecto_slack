@@ -273,7 +273,7 @@
   font-weight: 600;
 }
 
-/* --- Responsive: sobrepuesto en pantallas medianas/chicas --- */
+/* --- Responsive: sobrepuesto y escalado progresivo hasta 320px --- */
 @media (max-width: 1024px) {
   .user-profile-panel {
     position: fixed;
@@ -281,20 +281,209 @@
     right: 0;
     bottom: 0;
     z-index: 200;
+    width: 310px;
+    min-width: 0;
     max-width: 100vw;
     box-shadow: -8px 0 30px rgba(29, 28, 29, 0.18);
+  }
+
+  .user-profile-panel-avatar {
+    width: 184px;
+    height: 184px;
+    font-size: 72px;
+  }
+
+  .user-profile-panel-name {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 768px) {
+  .user-profile-panel {
+    width: 280px;
+  }
+
+  .user-profile-panel-header {
+    min-height: 48px;
+    padding: 0 14px;
+  }
+
+  .user-profile-panel-title {
+    font-size: 16.5px;
+  }
+
+  .user-profile-panel-body {
+    padding: 16px 14px 20px;
+  }
+
+  .user-profile-panel-hero {
+    margin-bottom: 14px;
+  }
+
+  .user-profile-panel-avatar {
+    width: 152px;
+    height: 152px;
+    border-radius: 12px;
+    font-size: 60px;
+  }
+
+  .user-profile-panel-name {
+    font-size: 18px;
+  }
+
+  .user-profile-panel-role {
+    font-size: 11px;
+    padding: 2px 8px;
+  }
+
+  .user-profile-panel-meta {
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .user-profile-panel-meta-text,
+  .user-profile-panel-info-link,
+  .user-profile-panel-info-value {
+    font-size: 13px;
+  }
+
+  .user-profile-panel-timezone,
+  .user-profile-panel-info-label {
+    font-size: 11.5px;
+  }
+
+  .user-profile-panel-actions {
+    margin-top: 12px;
+  }
+
+  .user-profile-panel-status-btn {
+    padding: 7px 12px;
+    font-size: 12.5px;
+  }
+
+  .user-profile-panel-divider {
+    margin: 16px 0;
+  }
+
+  .user-profile-panel-section-title {
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+
+  .user-profile-panel-info-item {
+    gap: 9px;
+  }
+
+  .user-profile-panel-info-item + .user-profile-panel-info-item {
+    margin-top: 10px;
+  }
+
+  .user-profile-panel-info-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
   }
 }
 
 @media (max-width: 480px) {
   .user-profile-panel {
-    width: 100%;
-    min-width: 0;
+    width: min(260px, 100vw);
+  }
+
+  .user-profile-panel-header {
+    min-height: 44px;
+    padding: 0 12px;
+  }
+
+  .user-profile-panel-title {
+    font-size: 15.5px;
+  }
+
+  .user-profile-panel-body {
+    padding: 14px 12px 18px;
+  }
+
+  .user-profile-panel-hero {
+    margin-bottom: 12px;
   }
 
   .user-profile-panel-avatar {
-    width: 160px;
-    height: 160px;
-    font-size: 64px;
+    width: 118px;
+    height: 118px;
+    border-radius: 11px;
+    font-size: 46px;
+  }
+
+  .user-profile-panel-name {
+    font-size: 16.5px;
+  }
+
+  .user-profile-panel-meta-text,
+  .user-profile-panel-info-link,
+  .user-profile-panel-info-value {
+    font-size: 12.5px;
+  }
+
+  .user-profile-panel-status-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .user-profile-panel-divider {
+    margin: 14px 0;
+  }
+
+  .user-profile-panel-section-title {
+    font-size: 13.5px;
+  }
+
+  .user-profile-panel-info-icon {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (max-width: 380px) {
+  .user-profile-panel {
+    width: min(240px, 100vw);
+  }
+
+  .user-profile-panel-title {
+    font-size: 14.5px;
+  }
+
+  .user-profile-panel-body {
+    padding: 12px 10px 14px;
+  }
+
+  .user-profile-panel-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 10px;
+    font-size: 38px;
+  }
+
+  .user-profile-panel-name {
+    font-size: 15px;
+  }
+
+  .user-profile-panel-meta-text,
+  .user-profile-panel-info-link,
+  .user-profile-panel-info-value {
+    font-size: 12px;
+  }
+
+  .user-profile-panel-timezone,
+  .user-profile-panel-info-label {
+    font-size: 11px;
+  }
+
+  .user-profile-panel-section-title {
+    font-size: 13px;
+  }
+
+  .user-profile-panel-info-icon {
+    width: 26px;
+    height: 26px;
   }
 }

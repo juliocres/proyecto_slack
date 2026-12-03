@@ -129,7 +129,7 @@ function SendIcon() {
 
 /* --- Barra fina izquierda --- */
 
-function WorkspaceRail({ is_available, onOpenProfile }) {
+function WorkspaceRail({ is_available, onOpenProfile, onSelectConversation }) {
     const { members, current_user } = useWorkspace()
     const { selected_dm_member, selectDmUser } = useDirectMessages()
 
@@ -145,6 +145,7 @@ function WorkspaceRail({ is_available, onOpenProfile }) {
 
         if (target_member?.user_id) {
             selectDmUser(target_member.user_id)
+            onSelectConversation?.()
         }
     }
 
@@ -663,6 +664,7 @@ function WorkspaceScreen() {
             <WorkspaceRail
                 is_available={is_available}
                 onOpenProfile={() => setProfileOpen(true)}
+                onSelectConversation={() => setMobileView("chat")}
             />
             <WorkspaceSidebar onSelectConversation={() => setMobileView("chat")} />
 

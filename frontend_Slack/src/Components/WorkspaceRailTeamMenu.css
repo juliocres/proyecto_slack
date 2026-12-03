@@ -303,3 +303,100 @@
 .workspace-rail-team-item--add:hover .workspace-rail-team-add-icon svg {
   color: var(--color-text-on-primary);
 }
+
+@media (max-width: 900px) {
+  .workspace-rail-team-dropdown {
+    width: 256px;
+    max-width: calc(100vw - 84px);
+    padding: 6px 0;
+  }
+
+  .workspace-rail-team-header {
+    gap: 9px;
+    padding: 7px 14px 8px;
+  }
+
+  .workspace-rail-team-badge {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+  }
+
+  .workspace-rail-team-name {
+    font-size: 14px;
+  }
+
+  .workspace-rail-team-ws-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 11px;
+  }
+
+  .workspace-rail-team-ws-name {
+    font-size: 13px;
+  }
+
+  .workspace-rail-team-item {
+    gap: 8px;
+    padding: 7px 10px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
+
+@media (max-width: 768px) {
+  .workspace-rail-team-dropdown {
+    width: 236px;
+    left: calc(100% + 8px);
+    max-width: calc(100vw - 66px);
+  }
+
+  .workspace-rail-team-item {
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .workspace-rail-team-dropdown {
+    width: 224px;
+    max-width: calc(100vw - 58px);
+    padding: 5px 0;
+    border-radius: 9px;
+  }
+
+  .workspace-rail-team-header {
+    gap: 8px;
+    padding: 6px 12px 7px;
+  }
+
+  .workspace-rail-team-badge {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+
+  .workspace-rail-team-name {
+    font-size: 13px;
+  }
+
+  .workspace-rail-team-ws-item {
+    gap: 8px;
+    padding: 6px 8px;
+  }
+
+  .workspace-rail-team-ws-avatar {
+    width: 26px;
+    height: 26px;
+    font-size: 10.5px;
+  }
+
+  .workspace-rail-team-ws-name {
+    font-size: 12.5px;
+  }
+
+  .workspace-rail-team-item {
+    gap: 7px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+}

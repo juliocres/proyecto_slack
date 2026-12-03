@@ -491,21 +491,62 @@
   word-break: break-word;
 }
 
+@media (max-width: 768px) {
+  .channel-members-modal {
+    max-width: 500px;
+  }
+
+  .channel-members-title {
+    font-size: 19px;
+  }
+}
+
 @media (max-width: 560px) {
+  .channel-members-overlay {
+    padding: 12px;
+  }
+
+  .channel-members-modal {
+    max-height: min(580px, 88dvh);
+    border-radius: 10px;
+  }
+
   .channel-members-header {
-    padding: 16px 16px 10px;
+    padding: 14px 16px 10px;
+  }
+
+  .channel-members-title {
+    font-size: 17px;
   }
 
   .channel-members-tabs {
+    gap: 14px;
     padding: 0 16px;
+  }
+
+  .channel-members-tab {
+    padding: 8px 2px;
+    font-size: 13px;
   }
 
   .channel-members-search-wrap {
     padding: 12px 16px 10px;
   }
 
+  .channel-members-search-input {
+    height: 34px;
+    font-size: 13px;
+  }
+
   .channel-members-scroll {
-    padding: 4px 8px 14px;
+    padding: 4px 8px 12px;
+  }
+
+  .channel-members-avatar,
+  .channel-members-add-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
   }
 
   .channel-members-dm-btn {
@@ -515,5 +556,63 @@
 
   .channel-members-dm-btn span {
     display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .channel-members-overlay {
+    padding: 8px;
+  }
+
+  .channel-members-header {
+    padding: 12px 12px 8px;
+  }
+
+  .channel-members-title {
+    font-size: 15.5px;
+  }
+
+  .channel-members-tabs {
+    gap: 12px;
+    padding: 0 12px;
+  }
+
+  .channel-members-tab {
+    font-size: 12.5px;
+  }
+
+  .channel-members-search-wrap {
+    padding: 10px 12px 8px;
+  }
+
+  .channel-members-item,
+  .channel-members-add-row {
+    gap: 9px;
+    padding: 7px 6px;
+  }
+
+  .channel-members-avatar,
+  .channel-members-add-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+  }
+
+  .channel-members-name,
+  .channel-members-add-text strong {
+    font-size: 13px;
+  }
+
+  .channel-members-email,
+  .channel-members-add-text span {
+    font-size: 11px;
+  }
+
+  .channel-members-about {
+    padding: 12px;
+  }
+
+  .channel-members-about-row {
+    padding: 10px 12px;
   }
 }

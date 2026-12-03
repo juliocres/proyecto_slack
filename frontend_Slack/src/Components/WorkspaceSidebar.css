@@ -221,13 +221,13 @@
 @media (max-width: 699px) {
   .workspace-sidebar {
     flex: 1;
-    width: 100%;
+    width: auto;
     min-width: 0;
   }
 
   .workspace-sidebar-name {
-    max-width: calc(100vw - 150px);
-    font-size: 18px;
+    max-width: calc(100vw - 200px);
+    font-size: 16px;
   }
 
   .workspace-sidebar-nav {
