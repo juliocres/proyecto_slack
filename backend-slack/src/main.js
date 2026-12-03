@@ -12,12 +12,47 @@ import channel_router from "./routes/channels.router.js";
 import direct_message_router from "./routes/directMessages.router.js";
 import cors from 'cors'
 import ENVIRONMENT from "./config/environment.config.js";
-import swaggerUi from 'swagger-ui-express'
 import swagger_document from './docs/swagger.js'
 import requestLoggerMiddleware from './middlewares/requestLogger.middleware.js'
 
 
 const PORT = ENVIRONMENT.PORT
+
+const SWAGGER_UI_HTML = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slack API - Documentación</title>
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui.css" />
+  <style>
+    html { box-sizing: border-box; overflow-y: scroll; }
+    *, *:before, *:after { box-sizing: inherit; }
+    body { margin: 0; background: #fafafa; }
+  </style>
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
+  <script src="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui-standalone-preset.js"></script>
+  <script>
+    window.onload = function () {
+      window.ui = SwaggerUIBundle({
+        url: '/api/docs.json',
+        dom_id: '#swagger-ui',
+        deepLinking: true,
+        persistAuthorization: true,
+        displayRequestDuration: true,
+        presets: [
+          SwaggerUIBundle.presets.apis,
+          SwaggerUIStandalonePreset
+        ],
+        layout: 'StandaloneLayout'
+      });
+    };
+  </script>
+</body>
+</html>`
 
 const app = express()
 
@@ -42,22 +77,18 @@ app.use(express.json())
 /*
 Documentacion de la API (Swagger UI).
 
-IMPORTANTE: se monta ANTES del middleware que conecta a MongoDB para que la
-documentacion funcione aunque la base de datos este caida o lenta.
+IMPORTANTE:
+- Se monta ANTES del middleware que conecta a MongoDB para que la
+  documentacion funcione aunque la base de datos este caida o lenta.
+- Carga los assets de Swagger UI desde CDN apuntando a /api/docs.json para
+  evitar pantallas en blanco en despliegues serverless como Vercel.
 */
-app.use(
-    '/api/docs',
-    swaggerUi.serve,
-    swaggerUi.setup(
-        swagger_document,
-        {
-            customSiteTitle: 'Slack API - Documentacion',
-            swaggerOptions: {
-                persistAuthorization: true,
-                displayRequestDuration: true
-            }
-        }
-    )
+app.get(
+    ['/api/docs', '/api/docs/'],
+    (request, response) => {
+        response.setHeader('Content-Type', 'text/html; charset=utf-8')
+        return response.status(200).send(SWAGGER_UI_HTML)
+    }
 )
 
 //Especificacion OpenAPI cruda (util para Postman, Insomnia, Redoc, etc.)
